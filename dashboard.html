@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Workspace — BriefReady</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="app-sidebar" id="appSidebar">
+      <div class="sidebar-header">
+        <a href="index.html" class="brand-logo" title="Back to Landing Page">
+          <span class="brand-dots" aria-hidden="true">
+            <span class="dot-missing"></span>
+            <span class="dot-unclear"></span>
+            <span class="dot-confirmed"></span>
+          </span>
+          <span class="brand-wordmark">Brief<em>Ready</em></span>
+        </a>
+        <button class="btn btn-ghost btn-sm sidebar-toggle-btn" id="closeSidebarBtn" aria-label="Close Sidebar">✕</button>
+      </div>
+
+      <button class="btn btn-primary" id="newBriefBtn" style="width: 100%;">+ New Brief</button>
+
+      <div class="sidebar-section-title">Sample Presets</div>
+      <div class="presets-list" id="presetsList">
+        <button class="preset-btn" data-preset="vague">
+          <strong>Vague Website Request</strong>
+          “Build a modern website quickly.”
+        </button>
+        <button class="preset-btn" data-preset="ecom">
+          <strong>Boutique E-Commerce</strong>
+          Store + Razorpay + Dec 20
+        </button>
+        <button class="preset-btn" data-preset="saas">
+          <strong>SaaS Landing &amp; Dashboard</strong>
+          Clean UI, ASAP, login + dark mode
+        </button>
+        <button class="preset-btn" data-preset="clinic">
+          <strong>Dental Clinic (High Clarity)</strong>
+          4 pages, booking, Jan 15, 2 revisions
+        </button>
+      </div>
+
+      <div class="sidebar-section-title">Recent Saved Briefs</div>
+      <div class="history-list" id="historyList">
+        <!-- Populated by dashboard.js -->
+      </div>
+
+      <div class="sidebar-footer">
+        Saved locally in browser storage.<br />
+        <a href="index.html" style="color: var(--brand-blue); font-weight: 600;">← Back to Overview</a>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="app-main">
+      <!-- Top Bar -->
+      <header class="app-topbar">
+        <div class="topbar-left">
+          <button class="btn btn-secondary btn-sm sidebar-toggle-btn" id="openSidebarBtn" aria-label="Open Sidebar">☰</button>
+          <input
+            type="text"
+            id="briefTitleInput"
+            class="brief-title-input"
+            value="Untitled Project Brief"
+            aria-label="Project Brief Title"
+          />
+        </div>
+
+        <div class="topbar-actions">
+          <button class="btn btn-secondary btn-sm" id="saveBriefBtn">Save Brief</button>
+          <button class="btn btn-secondary btn-sm" id="copyQuestionsTopBtn">Copy Client Questions</button>
+          <button class="btn btn-primary btn-sm" id="previewBriefBtn">Preview &amp; Copy Brief</button>
+        </div>
+      </header>
+
+      <main class="app-content">
+        <!-- Clarity Meter -->
+        <section class="clarity-bar" aria-label="Brief Clarity Summary">
+          <div class="clarity-score-wrap">
+            <div>
+              <div style="font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted);">
+                Brief Clarity Score
+              </div>
+              <div style="font-size: 1.25rem; font-weight: 800;" id="clarityScoreText">0%</div>
+            </div>
+            <div class="clarity-meter-track">
+              <div class="clarity-meter-fill" id="clarityMeterFill" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <div class="clarity-counts">
+            <span class="status-pill status-pill--confirmed" id="confirmedBadge">0 Confirmed</span>
+            <span class="status-pill status-pill--unclear" id="unclearBadge">0 Unclear</span>
+            <span class="status-pill status-pill--missing" id="missingBadge">0 Missing</span>
+          </div>
+        </section>
+
+        <!-- Step 1: Original Request Input -->
+        <section class="request-panel">
+          <div class="panel-header">
+            <h2>1. Original Client Request</h2>
+            <span style="font-size: 0.8rem; color: var(--text-muted);" id="charCountLabel">0 characters</span>
+          </div>
+
+          <textarea
+            id="requestInput"
+            class="request-textarea"
+            placeholder="Paste a raw client message here (e.g., “Build a modern website quickly.”)..."
+          ></textarea>
+
+          <div id="validationMsg" class="validation-msg" role="alert">
+            Please enter a client request before running analysis.
+          </div>
+
+          <div class="evidence-highlight-box" id="evidenceHighlightBox" style="display: none;">
+            <div style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 6px;">
+              Source Evidence &amp; Vague-Term Highlights
+            </div>
+            <div id="evidenceHighlightContent"></div>
+          </div>
+
+          <div class="request-footer">
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button class="btn btn-primary" id="analyzeBtn">Analyze Request</button>
+              <button class="btn btn-secondary" id="openBuilderBtn">✨ Build My Website</button>
+              <button class="btn btn-ghost" id="clearRequestBtn">Clear</button>
+            </div>
+            <span style="font-size: 0.8rem; color: var(--text-muted);">
+              Tip: Green = stated evidence • Amber = vague wording
+            </span>
+          </div>
+        </section>
+
+        <!-- Step 2: 3-Column Evidence Classification Board -->
+        <section aria-label="Evidence Classification Board">
+          <div class="board-grid">
+            <!-- CONFIRMED -->
+            <div class="board-col board-col--confirmed">
+              <div class="col-header">
+                <span class="status-pill status-pill--confirmed">Confirmed</span>
+                <span class="col-count" id="confirmedColCount">0</span>
+              </div>
+              <div class="item-list" id="confirmedList"></div>
+              <div class="add-item-row">
+                <input type="text" class="add-item-input" id="addConfirmedInput" placeholder="Add confirmed requirement..." />
+                <button class="btn btn-secondary btn-sm" id="addConfirmedBtn">+ Add</button>
+              </div>
+            </div>
+
+            <!-- UNCLEAR -->
+            <div class="board-col board-col--unclear">
+              <div class="col-header">
+                <span class="status-pill status-pill--unclear">Unclear</span>
+                <span class="col-count" id="unclearColCount">0</span>
+              </div>
+              <div class="item-list" id="unclearList"></div>
+              <div class="add-item-row">
+                <input type="text" class="add-item-input" id="addUnclearInput" placeholder="Flag unclear term..." />
+                <button class="btn btn-secondary btn-sm" id="addUnclearBtn">+ Add</button>
+              </div>
+            </div>
+
+            <!-- MISSING -->
+            <div class="board-col board-col--missing">
+              <div class="col-header">
+                <span class="status-pill status-pill--missing">Missing</span>
+                <span class="col-count" id="missingColCount">0</span>
+              </div>
+              <div class="item-list" id="missingList"></div>
+              <div class="add-item-row">
+                <input type="text" class="add-item-input" id="addMissingInput" placeholder="Add missing decision..." />
+                <button class="btn btn-secondary btn-sm" id="addMissingBtn">+ Add</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Step 3: Client Questions & Deliverables Checklist -->
+        <section class="clarify-grid" aria-label="Clarification Questions and Deliverables">
+          <!-- Targeted Client Questions -->
+          <div class="card">
+            <div class="panel-header">
+              <h2>Targeted Client Questions</h2>
+              <button class="btn btn-secondary btn-sm" id="copyQuestionsBtn">Copy for Client</button>
+            </div>
+            <div class="item-list" id="questionsList"></div>
+            <div class="add-item-row" style="margin-top: 12px;">
+              <input type="text" class="add-item-input" id="addQuestionInput" placeholder="Add a custom question for the client..." />
+              <button class="btn btn-secondary btn-sm" id="addQuestionBtn">+ Add</button>
+            </div>
+          </div>
+
+          <!-- Deliverables Checklist -->
+          <div class="card">
+            <div class="panel-header">
+              <h2>Deliverables Checklist</h2>
+              <span class="progress-inline" id="deliverablesProgress">0 / 0 done</span>
+            </div>
+            <div class="item-list" id="deliverablesList"></div>
+            <div class="add-item-row" style="margin-top: 12px;">
+              <input type="text" class="add-item-input" id="addDeliverableInput" placeholder="Add an expected deliverable..." />
+              <button class="btn btn-secondary btn-sm" id="addDeliverableBtn">+ Add</button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Preview & Copy Brief Modal -->
+  <div class="modal-backdrop" id="previewModal" role="dialog" aria-modal="true" aria-labelledby="previewModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="previewModalTitle" style="margin: 0; font-size: 1.05rem;">Structured Project Brief</h3>
+        <button class="btn btn-ghost btn-sm" id="closeModalBtn" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="display: flex; gap: 8px; margin-bottom: 12px;">
+          <button class="sample-tab-btn active" id="formatMdBtn">Markdown</button>
+          <button class="sample-tab-btn" id="formatTxtBtn">Plain Text</button>
+        </div>
+        <pre class="preview-output-pre" id="briefPreviewOutput"></pre>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary btn-sm" id="downloadBriefBtn">Download .md</button>
+        <button class="btn btn-primary btn-sm" id="copyBriefModalBtn">Copy Brief to Clipboard</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Build My Website Modal (No-Code Generator) -->
+  <div class="modal-backdrop" id="builderModal" role="dialog" aria-modal="true" aria-labelledby="builderModalTitle">
+    <div class="modal-card builder-modal-card">
+      <div class="modal-header">
+        <h3 id="builderModalTitle" style="margin: 0; font-size: 1.05rem;">✨ Build My Website (No-Code)</h3>
+        <button class="btn btn-ghost btn-sm" id="closeBuilderBtn" aria-label="Close">✕</button>
+      </div>
+
+      <!-- Step 1: Questions View -->
+      <div class="modal-body" id="builderQuestionsView">
+        <div class="builder-findings-banner" id="builderFindingsBanner">
+          We'll use your analyzed brief findings and a few quick answers below to build your complete website.
+        </div>
+
+        <div class="builder-section">
+          <label class="builder-label">1. What kind of website are you building?</label>
+          <div class="builder-choice-grid" id="builderTypeGrid">
+            <label class="builder-choice-card"><input type="radio" name="bType" value="business" /> Business / Company</label>
+            <label class="builder-choice-card"><input type="radio" name="bType" value="ecommerce" /> Online Store</label>
+            <label class="builder-choice-card"><input type="radio" name="bType" value="clinic" /> Clinic / Booking</label>
+            <label class="builder-choice-card"><input type="radio" name="bType" value="saas" /> SaaS / Startup</label>
+            <label class="builder-choice-card"><input type="radio" name="bType" value="portfolio" /> Portfolio / Personal</label>
+          </div>
+        </div>
+
+        <div class="builder-section">
+          <label class="builder-label">2. Website Name &amp; Purpose</label>
+          <div class="builder-input-grid">
+            <input type="text" id="bSiteName" class="builder-input" placeholder="e.g., BrightSmile Clinic" />
+            <input type="text" id="bTagline" class="builder-input" placeholder="Short description of what you offer..." />
+          </div>
+        </div>
+
+        <div class="builder-section">
+          <label class="builder-label">3. Pick a Design Style</label>
+          <div class="builder-choice-grid" id="builderThemeGrid">
+            <label class="builder-choice-card"><input type="radio" name="bTheme" value="modern_blue" /> <span class="builder-theme-swatch" style="background:#2563eb;"></span> Modern Blue</label>
+            <label class="builder-choice-card"><input type="radio" name="bTheme" value="clean_minimal" /> <span class="builder-theme-swatch" style="background:#111827;"></span> Clean Minimal</label>
+            <label class="builder-choice-card"><input type="radio" name="bTheme" value="bold_dark" /> <span class="builder-theme-swatch" style="background:#0b1120;"></span> Bold Dark</label>
+            <label class="builder-choice-card"><input type="radio" name="bTheme" value="fresh_emerald" /> <span class="builder-theme-swatch" style="background:#16a34a;"></span> Fresh Emerald</label>
+            <label class="builder-choice-card"><input type="radio" name="bTheme" value="warm_editorial" /> <span class="builder-theme-swatch" style="background:#d97706;"></span> Warm Editorial</label>
+          </div>
+        </div>
+
+        <div class="builder-section">
+          <label class="builder-label">4. Pages to Include</label>
+          <div class="builder-choice-grid">
+            <label class="builder-choice-card"><input type="checkbox" name="bPages" value="home" checked /> Home</label>
+            <label class="builder-choice-card"><input type="checkbox" name="bPages" value="about" checked /> About</label>
+            <label class="builder-choice-card"><input type="checkbox" name="bPages" value="services" checked /> Services / Shop</label>
+            <label class="builder-choice-card"><input type="checkbox" name="bPages" value="pricing" /> Pricing</label>
+            <label class="builder-choice-card"><input type="checkbox" name="bPages" value="contact" checked /> Contact</label>
+          </div>
+        </div>
+
+        <div class="builder-section">
+          <label class="builder-label">5. Interactive Features</label>
+          <div class="builder-choice-grid">
+            <label class="builder-choice-card"><input type="checkbox" name="bFeatures" value="contact_form" checked /> Contact Form</label>
+            <label class="builder-choice-card"><input type="checkbox" name="bFeatures" value="booking_widget" /> Appointment Booking</label>
+            <label class="builder-choice-card"><input type="checkbox" name="bFeatures" value="cart_widget" /> Shopping Cart</label>
+            <label class="builder-choice-card"><input type="checkbox" name="bFeatures" value="testimonials" checked /> Testimonials</label>
+            <label class="builder-choice-card"><input type="checkbox" name="bFeatures" value="faq" /> FAQ Accordion</label>
+          </div>
+        </div>
+
+        <div class="builder-section" style="margin-bottom: 0;">
+          <label class="builder-label">6. Contact Details for Footer (Optional)</label>
+          <div class="builder-input-grid">
+            <input type="email" id="bEmail" class="builder-input" placeholder="hello@yourbrand.com" />
+            <input type="text" id="bLocation" class="builder-input" placeholder="City, Country" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2: Live Preview View -->
+      <div class="modal-body" id="builderPreviewView" style="display: none;">
+        <div class="builder-preview-toolbar">
+          <div style="display: flex; gap: 6px;">
+            <button class="sample-tab-btn active" id="previewDesktopBtn">🖥️ Desktop</button>
+            <button class="sample-tab-btn" id="previewMobileBtn">📱 Mobile</button>
+          </div>
+          <span style="font-size: 0.82rem; color: var(--text-muted);">
+            Interactive live preview — click buttons &amp; forms inside!
+          </span>
+        </div>
+        <div class="builder-iframe-wrap">
+          <iframe id="builderPreviewFrame" class="builder-iframe" sandbox="allow-scripts" title="Generated Website Live Preview"></iframe>
+        </div>
+      </div>
+
+      <div class="modal-footer" id="builderFooterQuestions">
+        <button class="btn btn-secondary btn-sm" id="cancelBuilderBtn">Cancel</button>
+        <button class="btn btn-primary btn-sm" id="generateSiteBtn">Generate My Website →</button>
+      </div>
+
+      <div class="modal-footer" id="builderFooterPreview" style="display: none;">
+        <button class="btn btn-secondary btn-sm" id="backToQuestionsBtn">← Edit Answers</button>
+        <button class="btn btn-primary btn-sm" id="downloadZipBtn">Download Website (.zip)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/analyzer.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/zip.js"></script>
+  <script src="js/builder.js"></script>
+  <script src="js/builder-ui.js"></script>
+</body>
+</html>

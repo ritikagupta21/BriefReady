@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BriefReady — From Vague Requests to Clear Project Briefs</title>
+  <meta name="description" content="A focused web system that turns one client request into an editable, evidence-based project brief." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand-logo" aria-label="BriefReady Home">
+        <span class="brand-dots" aria-hidden="true">
+          <span class="dot-missing"></span>
+          <span class="dot-unclear"></span>
+          <span class="dot-confirmed"></span>
+        </span>
+        <span class="brand-wordmark">Brief<em>Ready</em></span>
+      </a>
+
+      <nav class="nav-links" id="navLinks">
+        <a href="#problem">The Problem</a>
+        <a href="#audience">Who It's For</a>
+        <a href="#workflow">Workflow</a>
+        <a href="#features">Features</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="dashboard.html" class="btn btn-primary btn-sm">Launch Workspace →</a>
+        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle Menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="hero-badge">
+            <span class="brand-dots" aria-hidden="true">
+              <span class="dot-confirmed"></span>
+              <span class="dot-unclear"></span>
+              <span class="dot-missing"></span>
+            </span>
+            Evidence-First Project Brief System
+          </div>
+
+          <h1 class="hero-title">
+            From Vague Requests to <span>Clear Project Briefs</span>
+          </h1>
+
+          <p class="hero-subtitle">
+            BriefReady turns one pasted client message into an editable, evidence-based project brief—keeping what is <strong>Confirmed</strong>, <strong>Unclear</strong>, and <strong>Missing</strong> visible before work begins.
+          </p>
+
+          <div class="hero-ctas">
+            <a href="dashboard.html" class="btn btn-primary btn-lg">Analyze a Client Request</a>
+            <a href="dashboard.html?preset=vague" class="btn btn-secondary btn-lg">Try Sample Request</a>
+          </div>
+
+          <div class="hero-trust">
+            <span>✓ Source phrase evidence</span>
+            <span>✓ Vague-term detection</span>
+            <span>✓ Auto-drafted client questions</span>
+          </div>
+        </div>
+
+        <!-- Interactive Hero Live Preview -->
+        <div class="hero-preview-card" aria-label="Interactive BriefReady Preview">
+          <div class="preview-topbar">
+            <span>Live Brief Preview</span>
+            <span id="heroClarityBadge" class="status-pill status-pill--unclear">25% Clear</span>
+          </div>
+
+          <div class="preview-body">
+            <div class="preview-label">Original Client Request</div>
+            <div class="preview-quote-box" id="heroQuoteBox">
+              “Build a <span class="vague-mark">modern</span> <span class="confirmed-mark">website</span> <span class="vague-mark">quickly</span>.”
+            </div>
+
+            <div class="preview-label">Evidence-Based Breakdown</div>
+            <div class="preview-result-list" id="heroResultList">
+              <!-- Populated by landing.js -->
+            </div>
+          </div>
+
+          <div class="preview-sample-tabs">
+            <button class="sample-tab-btn active" data-sample="vague">“Build a modern website quickly.”</button>
+            <button class="sample-tab-btn" data-sample="ecom">“E-commerce store with Razorpay ASAP”</button>
+            <button class="sample-tab-btn" data-sample="clinic">“4-page clinic site by Jan 15”</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Problem Section -->
+    <section id="problem" class="section section--white">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">01 | The Problem</span>
+          <h2 class="section-title">The challenge is not writing a brief — it is knowing what the client actually specified.</h2>
+          <p class="section-desc">
+            A short instruction sounds clear at first glance, but leaves critical delivery decisions unanswered.
+          </p>
+        </div>
+
+        <div class="problem-split">
+          <div class="card vague-quote-card">
+            <div>
+              <span class="status-pill status-pill--unclear">A Typical Vague Request</span>
+              <p class="vague-quote-big">“Build a modern website quickly.”</p>
+              <p style="color: var(--text-secondary); margin: 0;">
+                Without separating stated facts from assumptions, teams estimate blindly and clients expect different outcomes.
+              </p>
+            </div>
+            <div class="result-callout">
+              <strong>Result:</strong> Client and builder expect different outcomes — leading to unpaid rework and mid-project scope disputes.
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 style="margin: 0 0 16px; font-size: 1.05rem;">What is not yet defined?</h3>
+            <div class="gaps-grid">
+              <div class="gap-item">
+                <div class="gap-icon">📄</div>
+                <div>
+                  <h4>Scope</h4>
+                  <p>Number of pages and required features</p>
+                </div>
+              </div>
+              <div class="gap-item">
+                <div class="gap-icon">🎨</div>
+                <div>
+                  <h4>Design</h4>
+                  <p>Meaning of “modern” and expected style</p>
+                </div>
+              </div>
+              <div class="gap-item">
+                <div class="gap-icon">🖼️</div>
+                <div>
+                  <h4>Content</h4>
+                  <p>Who provides the text, images and assets</p>
+                </div>
+              </div>
+              <div class="gap-item">
+                <div class="gap-icon">⏱️</div>
+                <div>
+                  <h4>Timeline</h4>
+                  <p>What “quickly” means as a real deadline</p>
+                </div>
+              </div>
+              <div class="gap-item">
+                <div class="gap-icon">✅</div>
+                <div>
+                  <h4>Definition of Done</h4>
+                  <p>What counts as finished and approved</p>
+                </div>
+              </div>
+              <div class="gap-item">
+                <div class="gap-icon">🔁</div>
+                <div>
+                  <h4>Revisions</h4>
+                  <p>How many change rounds are included</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Target Audience Section -->
+    <section id="audience" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">02 | Who Experiences This</span>
+          <h2 class="section-title">Built for people who receive, clarify, and deliver small project requests</h2>
+        </div>
+
+        <div class="cards-4">
+          <div class="card persona-card">
+            <div class="icon-badge">💻</div>
+            <h3>Freelancers</h3>
+            <ul>
+              <li>Need clear scope before estimating</li>
+              <li>Face unpaid rework from vague asks</li>
+              <li>Lose time chasing missing details</li>
+            </ul>
+          </div>
+          <div class="card persona-card">
+            <div class="icon-badge">👥</div>
+            <h3>Small Teams</h3>
+            <ul>
+              <li>Need a shared view of tasks</li>
+              <li>Need clear ownership of work</li>
+              <li>Want to avoid mid-project disputes</li>
+            </ul>
+          </div>
+          <div class="card persona-card">
+            <div class="icon-badge">🤝</div>
+            <h3>Clients</h3>
+            <ul>
+              <li>Must answer focused questions early</li>
+              <li>Want clarity on what gets delivered</li>
+              <li>Prefer fewer back-and-forth messages</li>
+            </ul>
+          </div>
+          <div class="card persona-card">
+            <div class="icon-badge">🛠️</div>
+            <h3>Independent Builders</h3>
+            <ul>
+              <li>Must avoid guessing on gaps</li>
+              <li>Need to confirm what is required</li>
+              <li>Want a checklist of expected outputs</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Workflow Section -->
+    <section id="workflow" class="section section--white">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">03 | Product Workflow</span>
+          <h2 class="section-title">From raw client message to actionable brief in six steps</h2>
+          <p class="section-desc">
+            Evidence-first classification separates extraction from interpretation—never treating guesses as facts.
+          </p>
+        </div>
+
+        <div class="workflow-steps">
+          <div class="workflow-step">
+            <span class="step-num">1</span>
+            <h4>Client Request</h4>
+            <p>Paste original text</p>
+          </div>
+          <div class="workflow-step">
+            <span class="step-num">2</span>
+            <h4>Input Check</h4>
+            <p>Validate non-empty request</p>
+          </div>
+          <div class="workflow-step">
+            <span class="step-num">3</span>
+            <h4>Extraction</h4>
+            <p>Identify explicit details</p>
+          </div>
+          <div class="workflow-step">
+            <span class="step-num">4</span>
+            <h4>Classification</h4>
+            <p>Confirmed / Unclear / Missing</p>
+          </div>
+          <div class="workflow-step">
+            <span class="step-num">5</span>
+            <h4>Brief Generation</h4>
+            <p>Questions + checklist</p>
+          </div>
+          <div class="workflow-step">
+            <span class="step-num">6</span>
+            <h4>User Review</h4>
+            <p>Edit, save & copy brief</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">04 | Core Capabilities</span>
+          <h2 class="section-title">Everything needed to lock scope before writing code</h2>
+        </div>
+
+        <div class="features-grid">
+          <div class="card feature-card">
+            <h4>Original Request</h4>
+            <p>Preserves and displays the exact raw text entered by the user alongside the brief.</p>
+          </div>
+          <div class="card feature-card">
+            <h4>Requirement Extraction</h4>
+            <p>Identifies deliverables, features, constraints, dates, and responsibilities when stated.</p>
+          </div>
+          <div class="card feature-card">
+            <h4>Status Labels</h4>
+            <p>Classifies every point clearly as Confirmed, Unclear, or Missing.</p>
+          </div>
+          <div class="card feature-card">
+            <h4>Evidence Phrases</h4>
+            <p>Quotes the exact source wording for Confirmed and Unclear items.</p>
+          </div>
+          <div class="card feature-card">
+            <h4>Vague-Term Flags</h4>
+            <p>Highlights ambiguous terms like “modern”, “simple”, “quickly”, and “ASAP”.</p>
+          </div>
+          <div class="card feature-card">
+            <h4>Targeted Client Questions</h4>
+            <p>Drafts specific questions that resolve unclear or missing decisions.</p>
+          </div>
+          <div class="card feature-card">
+            <h4>Deliverables Checklist</h4>
+            <p>Generates a practical, interactive checklist of expected project outputs.</p>
+          </div>
+          <div class="card feature-card">
+            <h4>Edit, Save & Copy</h4>
+            <p>Revise any item inline, save recent briefs locally, and copy ready-to-send briefs.</p>
+          </div>
+        </div>
+
+        <div class="cta-banner" style="margin-top: 56px;">
+          <div>
+            <h2>Ready to turn a vague message into a clear brief?</h2>
+            <p>Paste any client request in the BriefReady workspace and get an evidence-based breakdown in seconds.</p>
+          </div>
+          <a href="dashboard.html" class="btn btn-primary btn-lg">Open BriefReady Workspace →</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="brand-logo" style="font-size: 1rem;">
+        <span class="brand-dots" aria-hidden="true">
+          <span class="dot-missing"></span>
+          <span class="dot-unclear"></span>
+          <span class="dot-confirmed"></span>
+        </span>
+        <span class="brand-wordmark">Brief<em>Ready</em></span>
+      </div>
+      <div>
+        Built by <strong>Team Codex</strong> (Ritika Gupta &amp; Lucky Kumar Gupta) • HackWithPune
+      </div>
+      <div>
+        <a href="dashboard.html" style="color: var(--brand-blue); font-weight: 600;">Launch App</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/landing.js"></script>
+</body>
+</html>
