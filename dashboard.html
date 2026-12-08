@@ -25,36 +25,36 @@
         <button class="btn btn-ghost btn-sm sidebar-toggle-btn" id="closeSidebarBtn" aria-label="Close Sidebar">✕</button>
       </div>
 
-      <button class="btn btn-primary" id="newBriefBtn" style="width: 100%;">+ New Brief</button>
+      <button class="btn btn-primary" id="newBriefBtn" style="width: 100%;" data-i18n="dash.newBrief">+ New Brief</button>
 
-      <div class="sidebar-section-title">Sample Presets</div>
+      <div class="sidebar-section-title" data-i18n="dash.presetsTitle">Sample Presets</div>
       <div class="presets-list" id="presetsList">
         <button class="preset-btn" data-preset="vague">
-          <strong>Vague Website Request</strong>
-          “Build a modern website quickly.”
+          <strong data-i18n="dash.presetVagueTitle">Vague Website Request</strong>
+          <span data-i18n="dash.presetVagueSub">“Build a modern website quickly.”</span>
         </button>
         <button class="preset-btn" data-preset="ecom">
-          <strong>Boutique E-Commerce</strong>
-          Store + Razorpay + Dec 20
+          <strong data-i18n="dash.presetEcomTitle">Boutique E-Commerce</strong>
+          <span data-i18n="dash.presetEcomSub">Store + Razorpay + Dec 20</span>
         </button>
         <button class="preset-btn" data-preset="saas">
-          <strong>SaaS Landing &amp; Dashboard</strong>
-          Clean UI, ASAP, login + dark mode
+          <strong data-i18n="dash.presetSaasTitle">SaaS Landing &amp; Dashboard</strong>
+          <span data-i18n="dash.presetSaasSub">Clean UI, ASAP, login + dark mode</span>
         </button>
         <button class="preset-btn" data-preset="clinic">
-          <strong>Dental Clinic (High Clarity)</strong>
-          4 pages, booking, Jan 15, 2 revisions
+          <strong data-i18n="dash.presetClinicTitle">Dental Clinic (High Clarity)</strong>
+          <span data-i18n="dash.presetClinicSub">4 pages, booking, Jan 15, 2 revisions</span>
         </button>
       </div>
 
-      <div class="sidebar-section-title">Recent Saved Briefs</div>
+      <div class="sidebar-section-title" data-i18n="dash.recentTitle">Recent Saved Briefs</div>
       <div class="history-list" id="historyList">
         <!-- Populated by dashboard.js -->
       </div>
 
       <div class="sidebar-footer">
-        Saved locally in browser storage.<br />
-        <a href="index.html" style="color: var(--brand-blue); font-weight: 600;">← Back to Overview</a>
+        <span data-i18n="dash.savedNote">Saved locally in browser storage.</span><br />
+        <a href="index.html" style="color: var(--brand-blue); font-weight: 600;" data-i18n="dash.backOverview">← Back to Overview</a>
       </div>
     </aside>
 
@@ -74,9 +74,13 @@
         </div>
 
         <div class="topbar-actions">
-          <button class="btn btn-secondary btn-sm" id="saveBriefBtn">Save Brief</button>
-          <button class="btn btn-secondary btn-sm" id="copyQuestionsTopBtn">Copy Client Questions</button>
-          <button class="btn btn-primary btn-sm" id="previewBriefBtn">Preview &amp; Copy Brief</button>
+          <div class="lang-switcher" role="group" aria-label="Language Switcher">
+            <button type="button" class="lang-btn active" data-lang-btn="en">English</button>
+            <button type="button" class="lang-btn" data-lang-btn="hi">हिंदी</button>
+          </div>
+          <button class="btn btn-secondary btn-sm" id="saveBriefBtn" data-i18n="dash.saveBrief">Save Brief</button>
+          <button class="btn btn-secondary btn-sm" id="copyQuestionsTopBtn" data-i18n="dash.copyQuestionsTop">Copy Client Questions</button>
+          <button class="btn btn-primary btn-sm" id="previewBriefBtn" data-i18n="dash.previewBrief">Preview &amp; Copy Brief</button>
         </div>
       </header>
 
@@ -85,7 +89,7 @@
         <section class="clarity-bar" aria-label="Brief Clarity Summary">
           <div class="clarity-score-wrap">
             <div>
-              <div style="font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted);">
+              <div style="font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted);" data-i18n="dash.clarityLabel">
                 Brief Clarity Score
               </div>
               <div style="font-size: 1.25rem; font-weight: 800;" id="clarityScoreText">0%</div>
@@ -105,22 +109,23 @@
         <!-- Step 1: Original Request Input -->
         <section class="request-panel">
           <div class="panel-header">
-            <h2>1. Original Client Request</h2>
+            <h2 data-i18n="dash.step1Title">1. Original Client Request</h2>
             <span style="font-size: 0.8rem; color: var(--text-muted);" id="charCountLabel">0 characters</span>
           </div>
 
           <textarea
             id="requestInput"
             class="request-textarea"
+            data-i18n-placeholder="dash.requestPlaceholder"
             placeholder="Paste a raw client message here (e.g., “Build a modern website quickly.”)..."
           ></textarea>
 
-          <div id="validationMsg" class="validation-msg" role="alert">
+          <div id="validationMsg" class="validation-msg" role="alert" data-i18n="dash.validationEmpty">
             Please enter a client request before running analysis.
           </div>
 
           <div class="evidence-highlight-box" id="evidenceHighlightBox" style="display: none;">
-            <div style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 6px;">
+            <div style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 6px;" data-i18n="dash.highlightTitle">
               Source Evidence &amp; Vague-Term Highlights
             </div>
             <div id="evidenceHighlightContent"></div>
@@ -128,11 +133,11 @@
 
           <div class="request-footer">
             <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-              <button class="btn btn-primary" id="analyzeBtn">Analyze Request</button>
-              <button class="btn btn-secondary" id="openBuilderBtn">✨ Build My Website</button>
-              <button class="btn btn-ghost" id="clearRequestBtn">Clear</button>
+              <button class="btn btn-primary" id="analyzeBtn" data-i18n="dash.analyzeBtn">Analyze Request</button>
+              <button class="btn btn-secondary" id="openBuilderBtn" data-i18n="dash.buildWebsiteBtn">✨ Build My Website</button>
+              <button class="btn btn-ghost" id="clearRequestBtn" data-i18n="dash.clearBtn">Clear</button>
             </div>
-            <span style="font-size: 0.8rem; color: var(--text-muted);">
+            <span style="font-size: 0.8rem; color: var(--text-muted);" data-i18n="dash.tipText">
               Tip: Green = stated evidence • Amber = vague wording
             </span>
           </div>
@@ -144,39 +149,39 @@
             <!-- CONFIRMED -->
             <div class="board-col board-col--confirmed">
               <div class="col-header">
-                <span class="status-pill status-pill--confirmed">Confirmed</span>
+                <span class="status-pill status-pill--confirmed" data-i18n="status.confirmed">Confirmed</span>
                 <span class="col-count" id="confirmedColCount">0</span>
               </div>
               <div class="item-list" id="confirmedList"></div>
               <div class="add-item-row">
-                <input type="text" class="add-item-input" id="addConfirmedInput" placeholder="Add confirmed requirement..." />
-                <button class="btn btn-secondary btn-sm" id="addConfirmedBtn">+ Add</button>
+                <input type="text" class="add-item-input" id="addConfirmedInput" data-i18n-placeholder="dash.addConfirmedPh" placeholder="Add confirmed requirement..." />
+                <button class="btn btn-secondary btn-sm" id="addConfirmedBtn" data-i18n="dash.addBtn">+ Add</button>
               </div>
             </div>
 
             <!-- UNCLEAR -->
             <div class="board-col board-col--unclear">
               <div class="col-header">
-                <span class="status-pill status-pill--unclear">Unclear</span>
+                <span class="status-pill status-pill--unclear" data-i18n="status.unclear">Unclear</span>
                 <span class="col-count" id="unclearColCount">0</span>
               </div>
               <div class="item-list" id="unclearList"></div>
               <div class="add-item-row">
-                <input type="text" class="add-item-input" id="addUnclearInput" placeholder="Flag unclear term..." />
-                <button class="btn btn-secondary btn-sm" id="addUnclearBtn">+ Add</button>
+                <input type="text" class="add-item-input" id="addUnclearInput" data-i18n-placeholder="dash.addUnclearPh" placeholder="Flag unclear term..." />
+                <button class="btn btn-secondary btn-sm" id="addUnclearBtn" data-i18n="dash.addBtn">+ Add</button>
               </div>
             </div>
 
             <!-- MISSING -->
             <div class="board-col board-col--missing">
               <div class="col-header">
-                <span class="status-pill status-pill--missing">Missing</span>
+                <span class="status-pill status-pill--missing" data-i18n="status.missing">Missing</span>
                 <span class="col-count" id="missingColCount">0</span>
               </div>
               <div class="item-list" id="missingList"></div>
               <div class="add-item-row">
-                <input type="text" class="add-item-input" id="addMissingInput" placeholder="Add missing decision..." />
-                <button class="btn btn-secondary btn-sm" id="addMissingBtn">+ Add</button>
+                <input type="text" class="add-item-input" id="addMissingInput" data-i18n-placeholder="dash.addMissingPh" placeholder="Add missing decision..." />
+                <button class="btn btn-secondary btn-sm" id="addMissingBtn" data-i18n="dash.addBtn">+ Add</button>
               </div>
             </div>
           </div>
@@ -187,26 +192,26 @@
           <!-- Targeted Client Questions -->
           <div class="card">
             <div class="panel-header">
-              <h2>Targeted Client Questions</h2>
-              <button class="btn btn-secondary btn-sm" id="copyQuestionsBtn">Copy for Client</button>
+              <h2 data-i18n="dash.questionsTitle">Targeted Client Questions</h2>
+              <button class="btn btn-secondary btn-sm" id="copyQuestionsBtn" data-i18n="dash.copyForClient">Copy for Client</button>
             </div>
             <div class="item-list" id="questionsList"></div>
             <div class="add-item-row" style="margin-top: 12px;">
-              <input type="text" class="add-item-input" id="addQuestionInput" placeholder="Add a custom question for the client..." />
-              <button class="btn btn-secondary btn-sm" id="addQuestionBtn">+ Add</button>
+              <input type="text" class="add-item-input" id="addQuestionInput" data-i18n-placeholder="dash.addQuestionPh" placeholder="Add a custom question for the client..." />
+              <button class="btn btn-secondary btn-sm" id="addQuestionBtn" data-i18n="dash.addBtn">+ Add</button>
             </div>
           </div>
 
           <!-- Deliverables Checklist -->
           <div class="card">
             <div class="panel-header">
-              <h2>Deliverables Checklist</h2>
+              <h2 data-i18n="dash.deliverablesTitle">Deliverables Checklist</h2>
               <span class="progress-inline" id="deliverablesProgress">0 / 0 done</span>
             </div>
             <div class="item-list" id="deliverablesList"></div>
             <div class="add-item-row" style="margin-top: 12px;">
-              <input type="text" class="add-item-input" id="addDeliverableInput" placeholder="Add an expected deliverable..." />
-              <button class="btn btn-secondary btn-sm" id="addDeliverableBtn">+ Add</button>
+              <input type="text" class="add-item-input" id="addDeliverableInput" data-i18n-placeholder="dash.addDeliverablePh" placeholder="Add an expected deliverable..." />
+              <button class="btn btn-secondary btn-sm" id="addDeliverableBtn" data-i18n="dash.addBtn">+ Add</button>
             </div>
           </div>
         </section>
@@ -218,19 +223,19 @@
   <div class="modal-backdrop" id="previewModal" role="dialog" aria-modal="true" aria-labelledby="previewModalTitle">
     <div class="modal-card">
       <div class="modal-header">
-        <h3 id="previewModalTitle" style="margin: 0; font-size: 1.05rem;">Structured Project Brief</h3>
+        <h3 id="previewModalTitle" style="margin: 0; font-size: 1.05rem;" data-i18n="modal.previewTitle">Structured Project Brief</h3>
         <button class="btn btn-ghost btn-sm" id="closeModalBtn" aria-label="Close">✕</button>
       </div>
       <div class="modal-body">
         <div style="display: flex; gap: 8px; margin-bottom: 12px;">
-          <button class="sample-tab-btn active" id="formatMdBtn">Markdown</button>
-          <button class="sample-tab-btn" id="formatTxtBtn">Plain Text</button>
+          <button class="sample-tab-btn active" id="formatMdBtn" data-i18n="modal.formatMd">Markdown</button>
+          <button class="sample-tab-btn" id="formatTxtBtn" data-i18n="modal.formatTxt">Plain Text</button>
         </div>
         <pre class="preview-output-pre" id="briefPreviewOutput"></pre>
       </div>
       <div class="modal-footer">
-        <button class="btn btn-secondary btn-sm" id="downloadBriefBtn">Download .md</button>
-        <button class="btn btn-primary btn-sm" id="copyBriefModalBtn">Copy Brief to Clipboard</button>
+        <button class="btn btn-secondary btn-sm" id="downloadBriefBtn" data-i18n="modal.downloadMd">Download .md</button>
+        <button class="btn btn-primary btn-sm" id="copyBriefModalBtn" data-i18n="modal.copyBrief">Copy Brief to Clipboard</button>
       </div>
     </div>
   </div>
@@ -239,7 +244,7 @@
   <div class="modal-backdrop" id="builderModal" role="dialog" aria-modal="true" aria-labelledby="builderModalTitle">
     <div class="modal-card builder-modal-card">
       <div class="modal-header">
-        <h3 id="builderModalTitle" style="margin: 0; font-size: 1.05rem;">✨ Build My Website (No-Code)</h3>
+        <h3 id="builderModalTitle" style="margin: 0; font-size: 1.05rem;" data-i18n="builder.title">✨ Build My Website (No-Code)</h3>
         <button class="btn btn-ghost btn-sm" id="closeBuilderBtn" aria-label="Close">✕</button>
       </div>
 
@@ -250,62 +255,63 @@
         </div>
 
         <div class="builder-section">
-          <label class="builder-label">1. What kind of website are you building?</label>
+          <label class="builder-label" data-i18n="builder.q1">1. What kind of website are you building?</label>
           <div class="builder-choice-grid" id="builderTypeGrid">
-            <label class="builder-choice-card"><input type="radio" name="bType" value="business" /> Business / Company</label>
-            <label class="builder-choice-card"><input type="radio" name="bType" value="ecommerce" /> Online Store</label>
-            <label class="builder-choice-card"><input type="radio" name="bType" value="clinic" /> Clinic / Booking</label>
-            <label class="builder-choice-card"><input type="radio" name="bType" value="saas" /> SaaS / Startup</label>
-            <label class="builder-choice-card"><input type="radio" name="bType" value="portfolio" /> Portfolio / Personal</label>
+            <label class="builder-choice-card"><input type="radio" name="bType" value="business" /> <span data-i18n="builder.typeBusiness">Business / Company</span></label>
+            <label class="builder-choice-card"><input type="radio" name="bType" value="ecommerce" /> <span data-i18n="builder.typeEcommerce">Online Store</span></label>
+            <label class="builder-choice-card"><input type="radio" name="bType" value="clinic" /> <span data-i18n="builder.typeClinic">Clinic / Booking</span></label>
+            <label class="builder-choice-card"><input type="radio" name="bType" value="saas" /> <span data-i18n="builder.typeSaas">SaaS / Startup</span></label>
+            <label class="builder-choice-card"><input type="radio" name="bType" value="portfolio" /> <span data-i18n="builder.typePortfolio">Portfolio / Personal</span></label>
+            <label class="builder-choice-card"><input type="radio" name="bType" value="restaurant" /> <span data-i18n="builder.typeRestaurant">Restaurant / Cafe</span></label>
           </div>
         </div>
 
         <div class="builder-section">
-          <label class="builder-label">2. Website Name &amp; Purpose</label>
+          <label class="builder-label" data-i18n="builder.q2">2. Website Name &amp; Purpose</label>
           <div class="builder-input-grid">
-            <input type="text" id="bSiteName" class="builder-input" placeholder="e.g., BrightSmile Clinic" />
-            <input type="text" id="bTagline" class="builder-input" placeholder="Short description of what you offer..." />
+            <input type="text" id="bSiteName" class="builder-input" data-i18n-placeholder="builder.namePh" placeholder="e.g., BrightSmile Clinic" />
+            <input type="text" id="bTagline" class="builder-input" data-i18n-placeholder="builder.taglinePh" placeholder="Short description of what you offer..." />
           </div>
         </div>
 
         <div class="builder-section">
-          <label class="builder-label">3. Pick a Design Style</label>
+          <label class="builder-label" data-i18n="builder.q3">3. Pick a Design Style</label>
           <div class="builder-choice-grid" id="builderThemeGrid">
-            <label class="builder-choice-card"><input type="radio" name="bTheme" value="modern_blue" /> <span class="builder-theme-swatch" style="background:#2563eb;"></span> Modern Blue</label>
-            <label class="builder-choice-card"><input type="radio" name="bTheme" value="clean_minimal" /> <span class="builder-theme-swatch" style="background:#111827;"></span> Clean Minimal</label>
-            <label class="builder-choice-card"><input type="radio" name="bTheme" value="bold_dark" /> <span class="builder-theme-swatch" style="background:#0b1120;"></span> Bold Dark</label>
-            <label class="builder-choice-card"><input type="radio" name="bTheme" value="fresh_emerald" /> <span class="builder-theme-swatch" style="background:#16a34a;"></span> Fresh Emerald</label>
-            <label class="builder-choice-card"><input type="radio" name="bTheme" value="warm_editorial" /> <span class="builder-theme-swatch" style="background:#d97706;"></span> Warm Editorial</label>
+            <label class="builder-choice-card"><input type="radio" name="bTheme" value="modern_blue" /> <span class="builder-theme-swatch" style="background:#2563eb;"></span> <span data-i18n="builder.themeBlue">Modern Blue</span></label>
+            <label class="builder-choice-card"><input type="radio" name="bTheme" value="clean_minimal" /> <span class="builder-theme-swatch" style="background:#111827;"></span> <span data-i18n="builder.themeMinimal">Clean Minimal</span></label>
+            <label class="builder-choice-card"><input type="radio" name="bTheme" value="bold_dark" /> <span class="builder-theme-swatch" style="background:#0b1120;"></span> <span data-i18n="builder.themeDark">Bold Dark</span></label>
+            <label class="builder-choice-card"><input type="radio" name="bTheme" value="fresh_emerald" /> <span class="builder-theme-swatch" style="background:#16a34a;"></span> <span data-i18n="builder.themeEmerald">Fresh Emerald</span></label>
+            <label class="builder-choice-card"><input type="radio" name="bTheme" value="warm_editorial" /> <span class="builder-theme-swatch" style="background:#d97706;"></span> <span data-i18n="builder.themeWarm">Warm Editorial</span></label>
           </div>
         </div>
 
         <div class="builder-section">
-          <label class="builder-label">4. Pages to Include</label>
+          <label class="builder-label" data-i18n="builder.q4">4. Pages to Include</label>
           <div class="builder-choice-grid">
-            <label class="builder-choice-card"><input type="checkbox" name="bPages" value="home" checked /> Home</label>
-            <label class="builder-choice-card"><input type="checkbox" name="bPages" value="about" checked /> About</label>
-            <label class="builder-choice-card"><input type="checkbox" name="bPages" value="services" checked /> Services / Shop</label>
-            <label class="builder-choice-card"><input type="checkbox" name="bPages" value="pricing" /> Pricing</label>
-            <label class="builder-choice-card"><input type="checkbox" name="bPages" value="contact" checked /> Contact</label>
+            <label class="builder-choice-card"><input type="checkbox" name="bPages" value="home" checked /> <span data-i18n="builder.pageHome">Home</span></label>
+            <label class="builder-choice-card"><input type="checkbox" name="bPages" value="about" checked /> <span data-i18n="builder.pageAbout">About</span></label>
+            <label class="builder-choice-card"><input type="checkbox" name="bPages" value="services" checked /> <span data-i18n="builder.pageServices">Services / Shop</span></label>
+            <label class="builder-choice-card"><input type="checkbox" name="bPages" value="pricing" /> <span data-i18n="builder.pagePricing">Pricing</span></label>
+            <label class="builder-choice-card"><input type="checkbox" name="bPages" value="contact" checked /> <span data-i18n="builder.pageContact">Contact</span></label>
           </div>
         </div>
 
         <div class="builder-section">
-          <label class="builder-label">5. Interactive Features</label>
+          <label class="builder-label" data-i18n="builder.q5">5. Interactive Features</label>
           <div class="builder-choice-grid">
-            <label class="builder-choice-card"><input type="checkbox" name="bFeatures" value="contact_form" checked /> Contact Form</label>
-            <label class="builder-choice-card"><input type="checkbox" name="bFeatures" value="booking_widget" /> Appointment Booking</label>
-            <label class="builder-choice-card"><input type="checkbox" name="bFeatures" value="cart_widget" /> Shopping Cart</label>
-            <label class="builder-choice-card"><input type="checkbox" name="bFeatures" value="testimonials" checked /> Testimonials</label>
-            <label class="builder-choice-card"><input type="checkbox" name="bFeatures" value="faq" /> FAQ Accordion</label>
+            <label class="builder-choice-card"><input type="checkbox" name="bFeatures" value="contact_form" checked /> <span data-i18n="builder.featContact">Contact Form</span></label>
+            <label class="builder-choice-card"><input type="checkbox" name="bFeatures" value="booking_widget" /> <span data-i18n="builder.featBooking">Appointment Booking</span></label>
+            <label class="builder-choice-card"><input type="checkbox" name="bFeatures" value="cart_widget" /> <span data-i18n="builder.featCart">Shopping Cart</span></label>
+            <label class="builder-choice-card"><input type="checkbox" name="bFeatures" value="testimonials" checked /> <span data-i18n="builder.featTestimonials">Testimonials</span></label>
+            <label class="builder-choice-card"><input type="checkbox" name="bFeatures" value="faq" /> <span data-i18n="builder.featFaq">FAQ Accordion</span></label>
           </div>
         </div>
 
         <div class="builder-section" style="margin-bottom: 0;">
-          <label class="builder-label">6. Contact Details for Footer (Optional)</label>
+          <label class="builder-label" data-i18n="builder.q6">6. Contact Details for Footer (Optional)</label>
           <div class="builder-input-grid">
-            <input type="email" id="bEmail" class="builder-input" placeholder="hello@yourbrand.com" />
-            <input type="text" id="bLocation" class="builder-input" placeholder="City, Country" />
+            <input type="email" id="bEmail" class="builder-input" data-i18n-placeholder="builder.emailPh" placeholder="hello@yourbrand.com" />
+            <input type="text" id="bLocation" class="builder-input" data-i18n-placeholder="builder.locationPh" placeholder="City, Country" />
           </div>
         </div>
       </div>
@@ -314,10 +320,10 @@
       <div class="modal-body" id="builderPreviewView" style="display: none;">
         <div class="builder-preview-toolbar">
           <div style="display: flex; gap: 6px;">
-            <button class="sample-tab-btn active" id="previewDesktopBtn">🖥️ Desktop</button>
-            <button class="sample-tab-btn" id="previewMobileBtn">📱 Mobile</button>
+            <button class="sample-tab-btn active" id="previewDesktopBtn" data-i18n="builder.desktop">🖥️ Desktop</button>
+            <button class="sample-tab-btn" id="previewMobileBtn" data-i18n="builder.mobile">📱 Mobile</button>
           </div>
-          <span style="font-size: 0.82rem; color: var(--text-muted);">
+          <span style="font-size: 0.82rem; color: var(--text-muted);" data-i18n="builder.previewHint">
             Interactive live preview — click buttons &amp; forms inside!
           </span>
         </div>
@@ -327,13 +333,13 @@
       </div>
 
       <div class="modal-footer" id="builderFooterQuestions">
-        <button class="btn btn-secondary btn-sm" id="cancelBuilderBtn">Cancel</button>
-        <button class="btn btn-primary btn-sm" id="generateSiteBtn">Generate My Website →</button>
+        <button class="btn btn-secondary btn-sm" id="cancelBuilderBtn" data-i18n="builder.cancel">Cancel</button>
+        <button class="btn btn-primary btn-sm" id="generateSiteBtn" data-i18n="builder.generate">Generate My Website →</button>
       </div>
 
       <div class="modal-footer" id="builderFooterPreview" style="display: none;">
-        <button class="btn btn-secondary btn-sm" id="backToQuestionsBtn">← Edit Answers</button>
-        <button class="btn btn-primary btn-sm" id="downloadZipBtn">Download Website (.zip)</button>
+        <button class="btn btn-secondary btn-sm" id="backToQuestionsBtn" data-i18n="builder.editAnswers">← Edit Answers</button>
+        <button class="btn btn-primary btn-sm" id="downloadZipBtn" data-i18n="builder.downloadZip">Download Website (.zip)</button>
       </div>
     </div>
   </div>
@@ -341,6 +347,7 @@
   <!-- Toast -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <script src="js/i18n.js"></script>
   <script src="js/analyzer.js"></script>
   <script src="js/storage.js"></script>
   <script src="js/dashboard.js"></script>

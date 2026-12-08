@@ -24,14 +24,18 @@
       </a>
 
       <nav class="nav-links" id="navLinks">
-        <a href="#problem">The Problem</a>
-        <a href="#audience">Who It's For</a>
-        <a href="#workflow">Workflow</a>
-        <a href="#features">Features</a>
+        <a href="#problem" data-i18n="nav.problem">The Problem</a>
+        <a href="#audience" data-i18n="nav.audience">Who It's For</a>
+        <a href="#workflow" data-i18n="nav.workflow">Workflow</a>
+        <a href="#features" data-i18n="nav.features">Features</a>
       </nav>
 
       <div class="nav-actions">
-        <a href="dashboard.html" class="btn btn-primary btn-sm">Launch Workspace →</a>
+        <div class="lang-switcher" role="group" aria-label="Language Switcher">
+          <button type="button" class="lang-btn active" data-lang-btn="en">English</button>
+          <button type="button" class="lang-btn" data-lang-btn="hi">हिंदी</button>
+        </div>
+        <a href="dashboard.html" class="btn btn-primary btn-sm" data-i18n="nav.launch">Launch Workspace →</a>
         <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle Menu">☰</button>
       </div>
     </div>
@@ -48,52 +52,52 @@
               <span class="dot-unclear"></span>
               <span class="dot-missing"></span>
             </span>
-            Evidence-First Project Brief System
+            <span data-i18n="hero.badge">Evidence-First Project Brief System</span>
           </div>
 
-          <h1 class="hero-title">
+          <h1 class="hero-title" data-i18n-html="hero.title">
             From Vague Requests to <span>Clear Project Briefs</span>
           </h1>
 
-          <p class="hero-subtitle">
+          <p class="hero-subtitle" data-i18n-html="hero.subtitle">
             BriefReady turns one pasted client message into an editable, evidence-based project brief—keeping what is <strong>Confirmed</strong>, <strong>Unclear</strong>, and <strong>Missing</strong> visible before work begins.
           </p>
 
           <div class="hero-ctas">
-            <a href="dashboard.html" class="btn btn-primary btn-lg">Analyze a Client Request</a>
-            <a href="dashboard.html?preset=vague" class="btn btn-secondary btn-lg">Try Sample Request</a>
+            <a href="dashboard.html" class="btn btn-primary btn-lg" data-i18n="hero.ctaPrimary">Analyze a Client Request</a>
+            <a href="dashboard.html?preset=vague" class="btn btn-secondary btn-lg" data-i18n="hero.ctaSecondary">Try Sample Request</a>
           </div>
 
           <div class="hero-trust">
-            <span>✓ Source phrase evidence</span>
-            <span>✓ Vague-term detection</span>
-            <span>✓ Auto-drafted client questions</span>
+            <span data-i18n="hero.trust1">✓ Source phrase evidence</span>
+            <span data-i18n="hero.trust2">✓ Vague-term detection</span>
+            <span data-i18n="hero.trust3">✓ Auto-drafted client questions</span>
           </div>
         </div>
 
         <!-- Interactive Hero Live Preview -->
         <div class="hero-preview-card" aria-label="Interactive BriefReady Preview">
           <div class="preview-topbar">
-            <span>Live Brief Preview</span>
+            <span data-i18n="preview.title">Live Brief Preview</span>
             <span id="heroClarityBadge" class="status-pill status-pill--unclear">25% Clear</span>
           </div>
 
           <div class="preview-body">
-            <div class="preview-label">Original Client Request</div>
+            <div class="preview-label" data-i18n="preview.origLabel">Original Client Request</div>
             <div class="preview-quote-box" id="heroQuoteBox">
               “Build a <span class="vague-mark">modern</span> <span class="confirmed-mark">website</span> <span class="vague-mark">quickly</span>.”
             </div>
 
-            <div class="preview-label">Evidence-Based Breakdown</div>
+            <div class="preview-label" data-i18n="preview.breakdownLabel">Evidence-Based Breakdown</div>
             <div class="preview-result-list" id="heroResultList">
               <!-- Populated by landing.js -->
             </div>
           </div>
 
           <div class="preview-sample-tabs">
-            <button class="sample-tab-btn active" data-sample="vague">“Build a modern website quickly.”</button>
-            <button class="sample-tab-btn" data-sample="ecom">“E-commerce store with Razorpay ASAP”</button>
-            <button class="sample-tab-btn" data-sample="clinic">“4-page clinic site by Jan 15”</button>
+            <button class="sample-tab-btn active" data-sample="vague" data-i18n="preview.tabVague">“Build a modern website quickly.”</button>
+            <button class="sample-tab-btn" data-sample="ecom" data-i18n="preview.tabEcom">“E-commerce store with Razorpay ASAP”</button>
+            <button class="sample-tab-btn" data-sample="clinic" data-i18n="preview.tabClinic">“4-page clinic site by Jan 15”</button>
           </div>
         </div>
       </div>
@@ -103,9 +107,9 @@
     <section id="problem" class="section section--white">
       <div class="container">
         <div class="section-header">
-          <span class="section-kicker">01 | The Problem</span>
-          <h2 class="section-title">The challenge is not writing a brief — it is knowing what the client actually specified.</h2>
-          <p class="section-desc">
+          <span class="section-kicker" data-i18n="problem.kicker">01 | The Problem</span>
+          <h2 class="section-title" data-i18n="problem.title">The challenge is not writing a brief — it is knowing what the client actually specified.</h2>
+          <p class="section-desc" data-i18n="problem.desc">
             A short instruction sounds clear at first glance, but leaves critical delivery decisions unanswered.
           </p>
         </div>
@@ -113,60 +117,60 @@
         <div class="problem-split">
           <div class="card vague-quote-card">
             <div>
-              <span class="status-pill status-pill--unclear">A Typical Vague Request</span>
-              <p class="vague-quote-big">“Build a modern website quickly.”</p>
-              <p style="color: var(--text-secondary); margin: 0;">
+              <span class="status-pill status-pill--unclear" data-i18n="problem.pill">A Typical Vague Request</span>
+              <p class="vague-quote-big" data-i18n="problem.quote">“Build a modern website quickly.”</p>
+              <p style="color: var(--text-secondary); margin: 0;" data-i18n="problem.quoteDesc">
                 Without separating stated facts from assumptions, teams estimate blindly and clients expect different outcomes.
               </p>
             </div>
-            <div class="result-callout">
+            <div class="result-callout" data-i18n-html="problem.result">
               <strong>Result:</strong> Client and builder expect different outcomes — leading to unpaid rework and mid-project scope disputes.
             </div>
           </div>
 
           <div class="card">
-            <h3 style="margin: 0 0 16px; font-size: 1.05rem;">What is not yet defined?</h3>
+            <h3 style="margin: 0 0 16px; font-size: 1.05rem;" data-i18n="problem.undefinedTitle">What is not yet defined?</h3>
             <div class="gaps-grid">
               <div class="gap-item">
                 <div class="gap-icon">📄</div>
                 <div>
-                  <h4>Scope</h4>
-                  <p>Number of pages and required features</p>
+                  <h4 data-i18n="gap.scopeTitle">Scope</h4>
+                  <p data-i18n="gap.scopeDesc">Number of pages and required features</p>
                 </div>
               </div>
               <div class="gap-item">
                 <div class="gap-icon">🎨</div>
                 <div>
-                  <h4>Design</h4>
-                  <p>Meaning of “modern” and expected style</p>
+                  <h4 data-i18n="gap.designTitle">Design</h4>
+                  <p data-i18n="gap.designDesc">Meaning of “modern” and expected style</p>
                 </div>
               </div>
               <div class="gap-item">
                 <div class="gap-icon">🖼️</div>
                 <div>
-                  <h4>Content</h4>
-                  <p>Who provides the text, images and assets</p>
+                  <h4 data-i18n="gap.contentTitle">Content</h4>
+                  <p data-i18n="gap.contentDesc">Who provides the text, images and assets</p>
                 </div>
               </div>
               <div class="gap-item">
                 <div class="gap-icon">⏱️</div>
                 <div>
-                  <h4>Timeline</h4>
-                  <p>What “quickly” means as a real deadline</p>
+                  <h4 data-i18n="gap.timelineTitle">Timeline</h4>
+                  <p data-i18n="gap.timelineDesc">What “quickly” means as a real deadline</p>
                 </div>
               </div>
               <div class="gap-item">
                 <div class="gap-icon">✅</div>
                 <div>
-                  <h4>Definition of Done</h4>
-                  <p>What counts as finished and approved</p>
+                  <h4 data-i18n="gap.doneTitle">Definition of Done</h4>
+                  <p data-i18n="gap.doneDesc">What counts as finished and approved</p>
                 </div>
               </div>
               <div class="gap-item">
                 <div class="gap-icon">🔁</div>
                 <div>
-                  <h4>Revisions</h4>
-                  <p>How many change rounds are included</p>
+                  <h4 data-i18n="gap.revisionsTitle">Revisions</h4>
+                  <p data-i18n="gap.revisionsDesc">How many change rounds are included</p>
                 </div>
               </div>
             </div>
@@ -179,45 +183,45 @@
     <section id="audience" class="section">
       <div class="container">
         <div class="section-header">
-          <span class="section-kicker">02 | Who Experiences This</span>
-          <h2 class="section-title">Built for people who receive, clarify, and deliver small project requests</h2>
+          <span class="section-kicker" data-i18n="audience.kicker">02 | Who Experiences This</span>
+          <h2 class="section-title" data-i18n="audience.title">Built for people who receive, clarify, and deliver small project requests</h2>
         </div>
 
         <div class="cards-4">
           <div class="card persona-card">
             <div class="icon-badge">💻</div>
-            <h3>Freelancers</h3>
+            <h3 data-i18n="persona.freelancers">Freelancers</h3>
             <ul>
-              <li>Need clear scope before estimating</li>
-              <li>Face unpaid rework from vague asks</li>
-              <li>Lose time chasing missing details</li>
+              <li data-i18n="persona.f1">Need clear scope before estimating</li>
+              <li data-i18n="persona.f2">Face unpaid rework from vague asks</li>
+              <li data-i18n="persona.f3">Lose time chasing missing details</li>
             </ul>
           </div>
           <div class="card persona-card">
             <div class="icon-badge">👥</div>
-            <h3>Small Teams</h3>
+            <h3 data-i18n="persona.teams">Small Teams</h3>
             <ul>
-              <li>Need a shared view of tasks</li>
-              <li>Need clear ownership of work</li>
-              <li>Want to avoid mid-project disputes</li>
+              <li data-i18n="persona.t1">Need a shared view of tasks</li>
+              <li data-i18n="persona.t2">Need clear ownership of work</li>
+              <li data-i18n="persona.t3">Want to avoid mid-project disputes</li>
             </ul>
           </div>
           <div class="card persona-card">
             <div class="icon-badge">🤝</div>
-            <h3>Clients</h3>
+            <h3 data-i18n="persona.clients">Clients</h3>
             <ul>
-              <li>Must answer focused questions early</li>
-              <li>Want clarity on what gets delivered</li>
-              <li>Prefer fewer back-and-forth messages</li>
+              <li data-i18n="persona.c1">Must answer focused questions early</li>
+              <li data-i18n="persona.c2">Want clarity on what gets delivered</li>
+              <li data-i18n="persona.c3">Prefer fewer back-and-forth messages</li>
             </ul>
           </div>
           <div class="card persona-card">
             <div class="icon-badge">🛠️</div>
-            <h3>Independent Builders</h3>
+            <h3 data-i18n="persona.builders">Independent Builders</h3>
             <ul>
-              <li>Must avoid guessing on gaps</li>
-              <li>Need to confirm what is required</li>
-              <li>Want a checklist of expected outputs</li>
+              <li data-i18n="persona.b1">Must avoid guessing on gaps</li>
+              <li data-i18n="persona.b2">Need to confirm what is required</li>
+              <li data-i18n="persona.b3">Want a checklist of expected outputs</li>
             </ul>
           </div>
         </div>
@@ -228,9 +232,9 @@
     <section id="workflow" class="section section--white">
       <div class="container">
         <div class="section-header">
-          <span class="section-kicker">03 | Product Workflow</span>
-          <h2 class="section-title">From raw client message to actionable brief in six steps</h2>
-          <p class="section-desc">
+          <span class="section-kicker" data-i18n="workflow.kicker">03 | Product Workflow</span>
+          <h2 class="section-title" data-i18n="workflow.title">From raw client message to actionable brief in six steps</h2>
+          <p class="section-desc" data-i18n="workflow.desc">
             Evidence-first classification separates extraction from interpretation—never treating guesses as facts.
           </p>
         </div>
@@ -238,33 +242,33 @@
         <div class="workflow-steps">
           <div class="workflow-step">
             <span class="step-num">1</span>
-            <h4>Client Request</h4>
-            <p>Paste original text</p>
+            <h4 data-i18n="wf.s1Title">Client Request</h4>
+            <p data-i18n="wf.s1Desc">Paste original text</p>
           </div>
           <div class="workflow-step">
             <span class="step-num">2</span>
-            <h4>Input Check</h4>
-            <p>Validate non-empty request</p>
+            <h4 data-i18n="wf.s2Title">Input Check</h4>
+            <p data-i18n="wf.s2Desc">Validate non-empty request</p>
           </div>
           <div class="workflow-step">
             <span class="step-num">3</span>
-            <h4>Extraction</h4>
-            <p>Identify explicit details</p>
+            <h4 data-i18n="wf.s3Title">Extraction</h4>
+            <p data-i18n="wf.s3Desc">Identify explicit details</p>
           </div>
           <div class="workflow-step">
             <span class="step-num">4</span>
-            <h4>Classification</h4>
-            <p>Confirmed / Unclear / Missing</p>
+            <h4 data-i18n="wf.s4Title">Classification</h4>
+            <p data-i18n="wf.s4Desc">Confirmed / Unclear / Missing</p>
           </div>
           <div class="workflow-step">
             <span class="step-num">5</span>
-            <h4>Brief Generation</h4>
-            <p>Questions + checklist</p>
+            <h4 data-i18n="wf.s5Title">Brief Generation</h4>
+            <p data-i18n="wf.s5Desc">Questions + checklist</p>
           </div>
           <div class="workflow-step">
             <span class="step-num">6</span>
-            <h4>User Review</h4>
-            <p>Edit, save & copy brief</p>
+            <h4 data-i18n="wf.s6Title">User Review</h4>
+            <p data-i18n="wf.s6Desc">Edit, save &amp; copy brief</p>
           </div>
         </div>
       </div>
@@ -274,51 +278,51 @@
     <section id="features" class="section">
       <div class="container">
         <div class="section-header">
-          <span class="section-kicker">04 | Core Capabilities</span>
-          <h2 class="section-title">Everything needed to lock scope before writing code</h2>
+          <span class="section-kicker" data-i18n="features.kicker">04 | Core Capabilities</span>
+          <h2 class="section-title" data-i18n="features.title">Everything needed to lock scope before writing code</h2>
         </div>
 
         <div class="features-grid">
           <div class="card feature-card">
-            <h4>Original Request</h4>
-            <p>Preserves and displays the exact raw text entered by the user alongside the brief.</p>
+            <h4 data-i18n="feat.f1Title">Original Request</h4>
+            <p data-i18n="feat.f1Desc">Preserves and displays the exact raw text entered by the user alongside the brief.</p>
           </div>
           <div class="card feature-card">
-            <h4>Requirement Extraction</h4>
-            <p>Identifies deliverables, features, constraints, dates, and responsibilities when stated.</p>
+            <h4 data-i18n="feat.f2Title">Requirement Extraction</h4>
+            <p data-i18n="feat.f2Desc">Identifies deliverables, features, constraints, dates, and responsibilities when stated.</p>
           </div>
           <div class="card feature-card">
-            <h4>Status Labels</h4>
-            <p>Classifies every point clearly as Confirmed, Unclear, or Missing.</p>
+            <h4 data-i18n="feat.f3Title">Status Labels</h4>
+            <p data-i18n="feat.f3Desc">Classifies every point clearly as Confirmed, Unclear, or Missing.</p>
           </div>
           <div class="card feature-card">
-            <h4>Evidence Phrases</h4>
-            <p>Quotes the exact source wording for Confirmed and Unclear items.</p>
+            <h4 data-i18n="feat.f4Title">Evidence Phrases</h4>
+            <p data-i18n="feat.f4Desc">Quotes the exact source wording for Confirmed and Unclear items.</p>
           </div>
           <div class="card feature-card">
-            <h4>Vague-Term Flags</h4>
-            <p>Highlights ambiguous terms like “modern”, “simple”, “quickly”, and “ASAP”.</p>
+            <h4 data-i18n="feat.f5Title">Vague-Term Flags</h4>
+            <p data-i18n="feat.f5Desc">Highlights ambiguous terms like “modern”, “simple”, “quickly”, and “ASAP”.</p>
           </div>
           <div class="card feature-card">
-            <h4>Targeted Client Questions</h4>
-            <p>Drafts specific questions that resolve unclear or missing decisions.</p>
+            <h4 data-i18n="feat.f6Title">Targeted Client Questions</h4>
+            <p data-i18n="feat.f6Desc">Drafts specific questions that resolve unclear or missing decisions.</p>
           </div>
           <div class="card feature-card">
-            <h4>Deliverables Checklist</h4>
-            <p>Generates a practical, interactive checklist of expected project outputs.</p>
+            <h4 data-i18n="feat.f7Title">Deliverables Checklist</h4>
+            <p data-i18n="feat.f7Desc">Generates a practical, interactive checklist of expected project outputs.</p>
           </div>
           <div class="card feature-card">
-            <h4>Edit, Save & Copy</h4>
-            <p>Revise any item inline, save recent briefs locally, and copy ready-to-send briefs.</p>
+            <h4 data-i18n="feat.f8Title">Edit, Save &amp; Copy</h4>
+            <p data-i18n="feat.f8Desc">Revise any item inline, save recent briefs locally, and copy ready-to-send briefs.</p>
           </div>
         </div>
 
         <div class="cta-banner" style="margin-top: 56px;">
           <div>
-            <h2>Ready to turn a vague message into a clear brief?</h2>
-            <p>Paste any client request in the BriefReady workspace and get an evidence-based breakdown in seconds.</p>
+            <h2 data-i18n="cta.title">Ready to turn a vague message into a clear brief?</h2>
+            <p data-i18n="cta.desc">Paste any client request in the BriefReady workspace and get an evidence-based breakdown in seconds.</p>
           </div>
-          <a href="dashboard.html" class="btn btn-primary btn-lg">Open BriefReady Workspace →</a>
+          <a href="dashboard.html" class="btn btn-primary btn-lg" data-i18n="cta.btn">Open BriefReady Workspace →</a>
         </div>
       </div>
     </section>
@@ -334,15 +338,16 @@
         </span>
         <span class="brand-wordmark">Brief<em>Ready</em></span>
       </div>
-      <div>
+      <div data-i18n-html="footer.builtBy">
         Built by <strong>Team Codex</strong> (Ritika Gupta &amp; Lucky Kumar Gupta) • HackWithPune
       </div>
       <div>
-        <a href="dashboard.html" style="color: var(--brand-blue); font-weight: 600;">Launch App</a>
+        <a href="dashboard.html" style="color: var(--brand-blue); font-weight: 600;" data-i18n="footer.launch">Launch App</a>
       </div>
     </div>
   </footer>
 
+  <script src="js/i18n.js"></script>
   <script src="js/landing.js"></script>
 </body>
 </html>
