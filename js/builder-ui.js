@@ -22,6 +22,10 @@
   const generateSiteBtn = document.getElementById("generateSiteBtn");
   const backToQuestionsBtn = document.getElementById("backToQuestionsBtn");
   const downloadZipBtn = document.getElementById("downloadZipBtn");
+  const publishSiteBtn = document.getElementById("publishSiteBtn");
+  const publishResultBanner = document.getElementById("publishResultBanner");
+  const publishedUrlLink = document.getElementById("publishedUrlLink");
+  const copyPublishedUrlBtn = document.getElementById("copyPublishedUrlBtn");
 
   const previewDesktopBtn = document.getElementById("previewDesktopBtn");
   const previewMobileBtn = document.getElementById("previewMobileBtn");
@@ -122,11 +126,58 @@
     const config = collectAnswers();
     lastGenerated = window.BriefBuilder.generateWebsite(config);
     builderPreviewFrame.srcdoc = lastGenerated.previewHtml;
+    if (publishResultBanner) publishResultBanner.style.display = "none";
     showPreviewStep();
     showToast("Website built! Test it in the live preview.");
   });
 
   backToQuestionsBtn?.addEventListener("click", showQuestionsStep);
+
+  publishSiteBtn?.addEventListener("click", async () => {
+    if (!lastGenerated) return;
+    const origText = publishSiteBtn.textContent;
+    publishSiteBtn.disabled = true;
+    publishSiteBtn.textContent = "Publishing...";
+    try {
+      const resp = await fetch("/api/publish", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          siteName: bSiteName.value.trim() || "my-website",
+          files: lastGenerated.files
+        })
+      });
+      const data = await resp.json();
+      if (!resp.ok || !data.ok) {
+        throw new Error(data.error || "Publish failed");
+      }
+      const liveUrl = data.publicUrl || data.localUrl;
+      publishedUrlLink.href = liveUrl;
+      publishedUrlLink.textContent = liveUrl;
+      publishResultBanner.style.display = "flex";
+      showToast(
+        data.isPublicTunnel
+          ? "Website published to a public live URL!"
+          : "Website published locally on localhost!"
+      );
+    } catch (err) {
+      showToast("Could not publish right now. Make sure the BriefReady server is running.");
+    } finally {
+      publishSiteBtn.disabled = false;
+      publishSiteBtn.textContent = origText;
+    }
+  });
+
+  copyPublishedUrlBtn?.addEventListener("click", async () => {
+    const url = publishedUrlLink?.textContent || "";
+    if (!url) return;
+    try {
+      await navigator.clipboard.writeText(url);
+      showToast("Live URL copied to clipboard!");
+    } catch {
+      showToast("Copy failed — please copy the link directly.");
+    }
+  });
 
   previewDesktopBtn?.addEventListener("click", () => {
     previewDesktopBtn.classList.add("active");

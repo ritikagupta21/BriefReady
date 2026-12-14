@@ -330,6 +330,13 @@
         <div class="builder-iframe-wrap">
           <iframe id="builderPreviewFrame" class="builder-iframe" sandbox="allow-scripts" title="Generated Website Live Preview"></iframe>
         </div>
+        <div class="builder-publish-banner" id="publishResultBanner" style="display: none;">
+          <div>
+            <strong>Live Public URL:</strong>
+            <a id="publishedUrlLink" href="#" target="_blank" rel="noopener noreferrer"></a>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="copyPublishedUrlBtn">Copy URL</button>
+        </div>
       </div>
 
       <div class="modal-footer" id="builderFooterQuestions">
@@ -339,7 +346,8 @@
 
       <div class="modal-footer" id="builderFooterPreview" style="display: none;">
         <button class="btn btn-secondary btn-sm" id="backToQuestionsBtn" data-i18n="builder.editAnswers">← Edit Answers</button>
-        <button class="btn btn-primary btn-sm" id="downloadZipBtn" data-i18n="builder.downloadZip">Download Website (.zip)</button>
+        <button class="btn btn-secondary btn-sm" id="downloadZipBtn" data-i18n="builder.downloadZip">Download Website (.zip)</button>
+        <button class="btn btn-primary btn-sm" id="publishSiteBtn">🚀 Publish Live</button>
       </div>
     </div>
   </div>
@@ -354,5 +362,6 @@
   <script src="js/zip.js"></script>
   <script src="js/builder.js"></script>
   <script src="js/builder-ui.js"></script>
+  <script src="js/chatbot.js"></script>
 </body>
 </html>

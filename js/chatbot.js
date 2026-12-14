@@ -404,7 +404,7 @@
     list.scrollTop = list.scrollHeight;
   }
 
-  function handleSend(raw) {
+  async function handleSend(raw) {
     const text = (raw || "").trim();
     const c = copy();
     if (!text) {
@@ -417,12 +417,44 @@
     pushMessage("user", { text });
     showTyping(true);
 
-    window.setTimeout(() => {
-      showTyping(false);
-      const reply = replyFor(text);
-      pushMessage("bot", reply);
-      busy = false;
-    }, 420);
+    // If user explicitly asks to analyze a request locally or BriefAnalyzer matches, keep instant breakdown available
+    const reqInput = document.getElementById("requestInput");
+    const clarityEl = document.getElementById("clarityScoreText");
+    const briefContext = reqInput && reqInput.value.trim()
+      ? `Request: "${reqInput.value.trim()}" (${clarityEl ? clarityEl.textContent : ""})`
+      : "";
+
+    try {
+      const resp = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: text,
+          history: history.slice(-6).map((m) => ({ role: m.role, text: m.text })),
+          lang: window.BriefI18n ? window.BriefI18n.getLang() : "en",
+          briefContext
+        })
+      });
+      if (resp.ok) {
+        const data = await resp.json();
+        showTyping(false);
+        if (data && data.reply) {
+          pushMessage("bot", {
+            text: data.reply,
+            html: `<p>${escapeHtml(data.reply).replace(/\n/g, "<br/>")}</p>`
+          });
+          busy = false;
+          return;
+        }
+      }
+    } catch (err) {
+      // Fallback to local assistant if running offline / file://
+    }
+
+    showTyping(false);
+    const reply = replyFor(text);
+    pushMessage("bot", reply);
+    busy = false;
   }
 
   function mount() {

@@ -75,6 +75,7 @@ window.BriefBuilder = (function () {
     const raw = (briefData?.originalRequest || "").toLowerCase();
     let type = "business";
     if (/e-commerce|ecommerce|store|shop|cart|razorpay|stripe/.test(raw)) type = "ecommerce";
+    else if (/restaurant|cafe|bakery|food|menu|bistro|dining/.test(raw)) type = "restaurant";
     else if (/clinic|dental|doctor|booking|appointment/.test(raw)) type = "clinic";
     else if (/saas|dashboard|app|platform|startup/.test(raw)) type = "saas";
     else if (/portfolio|freelance|personal|designer|developer/.test(raw)) type = "portfolio";
@@ -112,39 +113,148 @@ window.BriefBuilder = (function () {
     };
   }
 
+  function getHeroImageByType(type) {
+    const map = {
+      ecommerce: "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=900&q=80",
+      clinic: "https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=900&q=80",
+      saas: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=900&q=80",
+      portfolio: "https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?auto=format&fit=crop&w=900&q=80",
+      restaurant: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=900&q=80",
+      business: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=900&q=80"
+    };
+    return map[type] || map.business;
+  }
+
   function getCatalogByType(type) {
     if (type === "ecommerce") {
       return [
-        { title: "Signature Everyday Tote", price: "₹1,499", desc: "Handcrafted canvas tote with reinforced stitching." },
-        { title: "Minimalist Ceramic Mug", price: "₹699", desc: "Matte-finish stoneware mug for daily coffee rituals." },
-        { title: "Organic Cotton Hoodie", price: "₹2,299", desc: "Soft breathable fleece in a relaxed modern fit." }
+        {
+          title: "Signature Everyday Tote",
+          price: "₹1,499",
+          desc: "Handcrafted canvas tote with reinforced stitching.",
+          image: "https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=700&q=80"
+        },
+        {
+          title: "Minimalist Ceramic Mug",
+          price: "₹699",
+          desc: "Matte-finish stoneware mug for daily coffee rituals.",
+          image: "https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?auto=format&fit=crop&w=700&q=80"
+        },
+        {
+          title: "Organic Cotton Hoodie",
+          price: "₹2,299",
+          desc: "Soft breathable fleece in a relaxed modern fit.",
+          image: "https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=700&q=80"
+        }
+      ];
+    }
+    if (type === "restaurant") {
+      return [
+        {
+          title: "Artisan Wood-Fired Pizza",
+          price: "₹499",
+          desc: "Slow-fermented crust topped with fresh basil and mozzarella.",
+          image: "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=700&q=80"
+        },
+        {
+          title: "Chef's Signature Bowl",
+          price: "₹429",
+          desc: "Seasonal roasted vegetables, grains, and house herb dressing.",
+          image: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=700&q=80"
+        },
+        {
+          title: "Warm Bistro Dining",
+          price: "Table Booking",
+          desc: "Cozy evening seating for family dinners and celebrations.",
+          image: "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=700&q=80"
+        }
       ];
     }
     if (type === "clinic") {
       return [
-        { title: "General Consultation", price: "30 mins", desc: "Comprehensive checkup and personalized care plan." },
-        { title: "Preventive Care & Cleaning", price: "45 mins", desc: "Gentle routine hygiene and digital diagnostics." },
-        { title: "Specialist Follow-Up", price: "20 mins", desc: "Dedicated review of ongoing treatment progress." }
+        {
+          title: "General Consultation",
+          price: "30 mins",
+          desc: "Comprehensive checkup and personalized care plan.",
+          image: "https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=700&q=80"
+        },
+        {
+          title: "Preventive Care & Cleaning",
+          price: "45 mins",
+          desc: "Gentle routine hygiene and digital diagnostics.",
+          image: "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=700&q=80"
+        },
+        {
+          title: "Specialist Follow-Up",
+          price: "20 mins",
+          desc: "Dedicated review of ongoing treatment progress.",
+          image: "https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=700&q=80"
+        }
       ];
     }
     if (type === "saas") {
       return [
-        { title: "Instant Workflow Sync", price: "Automated", desc: "Connect your tools and keep every team member aligned." },
-        { title: "Real-Time Analytics", price: "Live Data", desc: "Track key metrics and bottlenecks in one clean view." },
-        { title: "Role-Based Access", price: "Enterprise", desc: "Granular permissions to keep workspaces secure." }
+        {
+          title: "Instant Workflow Sync",
+          price: "Automated",
+          desc: "Connect your tools and keep every team member aligned.",
+          image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=700&q=80"
+        },
+        {
+          title: "Real-Time Analytics",
+          price: "Live Data",
+          desc: "Track key metrics and bottlenecks in one clean view.",
+          image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=700&q=80"
+        },
+        {
+          title: "Developer-First API",
+          price: "Enterprise",
+          desc: "Granular permissions and clean SDKs to keep workspaces secure.",
+          image: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=700&q=80"
+        }
       ];
     }
     if (type === "portfolio") {
       return [
-        { title: "FinTech Mobile Redesign", price: "Case Study", desc: "Simplified onboarding flow, boosting activation by 34%." },
-        { title: "B2B Analytics Dashboard", price: "Web App", desc: "Designed a modular reporting system for 12k+ users." },
-        { title: "Brand & Marketing Site", price: "Identity", desc: "Complete visual system and responsive launch website." }
+        {
+          title: "FinTech Mobile Redesign",
+          price: "Case Study",
+          desc: "Simplified onboarding flow, boosting activation by 34%.",
+          image: "https://images.unsplash.com/photo-1561070791-2526d30994b5?auto=format&fit=crop&w=700&q=80"
+        },
+        {
+          title: "B2B Analytics Dashboard",
+          price: "Web App",
+          desc: "Designed a modular reporting system for 12k+ users.",
+          image: "https://images.unsplash.com/photo-1542744173-8e7e53415bb0?auto=format&fit=crop&w=700&q=80"
+        },
+        {
+          title: "Brand & Marketing Site",
+          price: "Identity",
+          desc: "Complete visual system and responsive launch website.",
+          image: "https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?auto=format&fit=crop&w=700&q=80"
+        }
       ];
     }
     return [
-      { title: "Strategy & Planning", price: "Step 01", desc: "Clear roadmap aligned with your business goals and timeline." },
-      { title: "Custom Implementation", price: "Step 02", desc: "Clean, reliable execution built for speed and usability." },
-      { title: "Ongoing Support", price: "Step 03", desc: "Dedicated maintenance and updates as your needs evolve." }
+      {
+        title: "Strategy & Planning",
+        price: "Step 01",
+        desc: "Clear roadmap aligned with your business goals and timeline.",
+        image: "https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=700&q=80"
+      },
+      {
+        title: "Custom Implementation",
+        price: "Step 02",
+        desc: "Clean, reliable execution built for speed and usability.",
+        image: "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=700&q=80"
+      },
+      {
+        title: "Ongoing Support",
+        price: "Step 03",
+        desc: "Dedicated maintenance and updates as your needs evolve.",
+        image: "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=700&q=80"
+      }
     ];
   }
 
@@ -158,6 +268,12 @@ window.BriefBuilder = (function () {
     const features = new Set(cfg.features || ["contact_form"]);
     const isEcom = cfg.type === "ecommerce" || features.has("cart_widget");
     const catalog = getCatalogByType(cfg.type);
+    const heroImage = getHeroImageByType(cfg.type);
+    const fallbackSvg =
+      "data:image/svg+xml;utf8," +
+      encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="380" viewBox="0 0 600 380"><rect width="600" height="380" fill="${t.accentSoft}"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="22" font-weight="700" fill="${t.primary}">${siteName}</text></svg>`
+      );
 
     const navLinksHtml = [
       pages.has("home") ? `<a href="#home">Home</a>` : "",
@@ -188,6 +304,7 @@ window.BriefBuilder = (function () {
           .map(
             (item) => `
         <div class="card">
+          <img class="card-img" src="${item.image}" alt="${esc(item.title)}" loading="lazy" onerror="this.onerror=null;this.src='${fallbackSvg}';" />
           <div class="card-badge">${esc(item.price)}</div>
           <h3>${esc(item.title)}</h3>
           <p>${esc(item.desc)}</p>
@@ -392,10 +509,15 @@ a { color: inherit; text-decoration: none; }
 .btn-outline { background: transparent; border-color: var(--border); color: var(--text); }
 .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
 
-.hero { padding: 80px 0 68px; text-align: center; }
+.hero { padding: 72px 0 64px; text-align: center; }
 .hero h1 { font-size: clamp(2rem, 4vw, 3.1rem); line-height: 1.15; margin: 0 0 16px; letter-spacing: -0.03em; }
 .hero p { max-width: 600px; margin: 0 auto 28px; color: var(--muted); font-size: 1.08rem; }
 .hero-actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+.hero-banner-img {
+  display: block; width: 100%; max-width: 860px; max-height: 360px;
+  margin: 34px auto 0; border-radius: 14px; object-fit: cover;
+  border: 1px solid var(--border); box-shadow: 0 12px 30px rgba(0,0,0,0.08);
+}
 
 .section { padding: 64px 0; }
 .section-alt { background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
@@ -409,6 +531,10 @@ a { color: inherit; text-decoration: none; }
 .card {
   background: var(--surface); border: 1px solid var(--border);
   border-radius: 12px; padding: 24px;
+}
+.card-img {
+  display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover;
+  border-radius: 8px; margin-bottom: 14px; background: var(--accent-soft);
 }
 .card-featured { border-color: var(--primary); box-shadow: 0 8px 24px rgba(0,0,0,0.06); }
 .card-badge {
@@ -533,10 +659,11 @@ a { color: inherit; text-decoration: none; }
         <p>${tagline}</p>
         <div class="hero-actions">
           <a href="#${pages.has("services") ? "services" : "contact"}" class="btn btn-primary">
-            ${cfg.type === "ecommerce" ? "Shop Now" : cfg.type === "clinic" ? "Book Appointment" : "Get Started"}
+            ${cfg.type === "ecommerce" ? "Shop Now" : cfg.type === "clinic" ? "Book Appointment" : cfg.type === "restaurant" ? "View Menu" : "Get Started"}
           </a>
           ${pages.has("about") ? `<a href="#about" class="btn btn-outline">Learn More</a>` : ""}
         </div>
+        <img class="hero-banner-img" src="${heroImage}" alt="${siteName}" loading="lazy" onerror="this.onerror=null;this.src='${fallbackSvg}';" />
       </div>
     </section>
     ${servicesSection}
