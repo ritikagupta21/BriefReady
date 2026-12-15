@@ -255,11 +255,18 @@
         </div>
 
         <div class="builder-section">
-          <label class="builder-label" data-i18n="builder.q1">1. What kind of website are you building?</label>
+          <label class="builder-label" for="bPrompt">1. Describe any website you want to build</label>
+          <textarea id="bPrompt" class="request-textarea" style="min-height: 68px;" placeholder="e.g., Build a modern hospital website with emergency care, doctor booking, and diagnostics..."></textarea>
+        </div>
+
+        <div class="builder-section">
+          <label class="builder-label" data-i18n="builder.q1">2. Website Category</label>
           <div class="builder-choice-grid" id="builderTypeGrid">
+            <label class="builder-choice-card"><input type="radio" name="bType" value="auto" checked /> Auto-Detect</label>
             <label class="builder-choice-card"><input type="radio" name="bType" value="business" /> <span data-i18n="builder.typeBusiness">Business / Company</span></label>
             <label class="builder-choice-card"><input type="radio" name="bType" value="ecommerce" /> <span data-i18n="builder.typeEcommerce">Online Store</span></label>
-            <label class="builder-choice-card"><input type="radio" name="bType" value="clinic" /> <span data-i18n="builder.typeClinic">Clinic / Booking</span></label>
+            <label class="builder-choice-card"><input type="radio" name="bType" value="hospital" /> Hospital / Clinic</label>
+            <label class="builder-choice-card"><input type="radio" name="bType" value="education" /> Education / Academy</label>
             <label class="builder-choice-card"><input type="radio" name="bType" value="saas" /> <span data-i18n="builder.typeSaas">SaaS / Startup</span></label>
             <label class="builder-choice-card"><input type="radio" name="bType" value="portfolio" /> <span data-i18n="builder.typePortfolio">Portfolio / Personal</span></label>
             <label class="builder-choice-card"><input type="radio" name="bType" value="restaurant" /> <span data-i18n="builder.typeRestaurant">Restaurant / Cafe</span></label>
@@ -267,7 +274,7 @@
         </div>
 
         <div class="builder-section">
-          <label class="builder-label" data-i18n="builder.q2">2. Website Name &amp; Purpose</label>
+          <label class="builder-label" data-i18n="builder.q2">3. Website Name &amp; Purpose</label>
           <div class="builder-input-grid">
             <input type="text" id="bSiteName" class="builder-input" data-i18n-placeholder="builder.namePh" placeholder="e.g., BrightSmile Clinic" />
             <input type="text" id="bTagline" class="builder-input" data-i18n-placeholder="builder.taglinePh" placeholder="Short description of what you offer..." />
@@ -275,13 +282,29 @@
         </div>
 
         <div class="builder-section">
-          <label class="builder-label" data-i18n="builder.q3">3. Pick a Design Style</label>
+          <label class="builder-label" data-i18n="builder.q3">4. Theme, Colors, Font &amp; Layout</label>
           <div class="builder-choice-grid" id="builderThemeGrid">
             <label class="builder-choice-card"><input type="radio" name="bTheme" value="modern_blue" /> <span class="builder-theme-swatch" style="background:#2563eb;"></span> <span data-i18n="builder.themeBlue">Modern Blue</span></label>
             <label class="builder-choice-card"><input type="radio" name="bTheme" value="clean_minimal" /> <span class="builder-theme-swatch" style="background:#111827;"></span> <span data-i18n="builder.themeMinimal">Clean Minimal</span></label>
             <label class="builder-choice-card"><input type="radio" name="bTheme" value="bold_dark" /> <span class="builder-theme-swatch" style="background:#0b1120;"></span> <span data-i18n="builder.themeDark">Bold Dark</span></label>
             <label class="builder-choice-card"><input type="radio" name="bTheme" value="fresh_emerald" /> <span class="builder-theme-swatch" style="background:#16a34a;"></span> <span data-i18n="builder.themeEmerald">Fresh Emerald</span></label>
             <label class="builder-choice-card"><input type="radio" name="bTheme" value="warm_editorial" /> <span class="builder-theme-swatch" style="background:#d97706;"></span> <span data-i18n="builder.themeWarm">Warm Editorial</span></label>
+          </div>
+          <div class="builder-color-row">
+            <label class="builder-color-field"><input type="color" id="bPrimaryColor" value="#2563eb" /> Primary</label>
+            <label class="builder-color-field"><input type="color" id="bBgColor" value="#f8fafc" /> Background</label>
+            <label class="builder-color-field"><input type="color" id="bTextColor" value="#0f172a" /> Text</label>
+            <select id="bFont" class="builder-input" aria-label="Font Family">
+              <option value="Inter">Font: Inter</option>
+              <option value="Poppins">Font: Poppins</option>
+              <option value="Playfair Display">Font: Playfair Display</option>
+              <option value="Space Grotesk">Font: Space Grotesk</option>
+            </select>
+            <select id="bLayout" class="builder-input" aria-label="Hero Layout">
+              <option value="centered">Layout: Centered</option>
+              <option value="split">Layout: Split Hero</option>
+              <option value="editorial">Layout: Editorial</option>
+            </select>
           </div>
         </div>
 
@@ -319,13 +342,48 @@
       <!-- Step 2: Live Preview View -->
       <div class="modal-body" id="builderPreviewView" style="display: none;">
         <div class="builder-preview-toolbar">
-          <div style="display: flex; gap: 6px;">
+          <div style="display: flex; gap: 6px; flex-wrap: wrap;">
             <button class="sample-tab-btn active" id="previewDesktopBtn" data-i18n="builder.desktop">🖥️ Desktop</button>
             <button class="sample-tab-btn" id="previewMobileBtn" data-i18n="builder.mobile">📱 Mobile</button>
+            <button class="sample-tab-btn" id="toggleEditModeBtn">✏️ Edit Content &amp; Design</button>
           </div>
           <span style="font-size: 0.82rem; color: var(--text-muted);" data-i18n="builder.previewHint">
             Interactive live preview — click buttons &amp; forms inside!
           </span>
+        </div>
+        <div class="builder-editor-panel" id="builderEditorPanel" style="display: none;">
+          <div class="builder-input-grid">
+            <input type="text" id="editHeroTitle" class="builder-input" placeholder="Site / Hero Title" />
+            <input type="text" id="editHeroTagline" class="builder-input" placeholder="Hero Tagline" />
+            <div style="display: flex; gap: 6px; align-items: center;">
+              <input type="url" id="editHeroImage" class="builder-input" placeholder="Hero Image URL" style="flex:1;" />
+              <label class="btn btn-secondary btn-sm" style="margin:0; cursor:pointer;">
+                Upload
+                <input type="file" id="uploadHeroImageInput" accept="image/*" style="display:none;" />
+              </label>
+            </div>
+            <input type="text" id="editCtaText" class="builder-input" placeholder="Primary Button Text" />
+          </div>
+          <div class="builder-color-row">
+            <label class="builder-color-field"><input type="color" id="editPrimaryColor" /> Primary</label>
+            <label class="builder-color-field"><input type="color" id="editBgColor" /> Background</label>
+            <label class="builder-color-field"><input type="color" id="editTextColor" /> Text</label>
+            <select id="editFont" class="builder-input">
+              <option value="Inter">Inter</option>
+              <option value="Poppins">Poppins</option>
+              <option value="Playfair Display">Playfair Display</option>
+              <option value="Space Grotesk">Space Grotesk</option>
+            </select>
+            <select id="editLayout" class="builder-input">
+              <option value="centered">Centered Hero</option>
+              <option value="split">Split Hero</option>
+              <option value="editorial">Editorial Hero</option>
+            </select>
+          </div>
+          <div id="editCardsContainer" style="display: flex; flex-direction: column; gap: 8px;"></div>
+          <div style="display: flex; justify-content: flex-end;">
+            <button type="button" class="btn btn-primary btn-sm" id="applyEditsBtn">Apply Changes to Preview</button>
+          </div>
         </div>
         <div class="builder-iframe-wrap">
           <iframe id="builderPreviewFrame" class="builder-iframe" sandbox="allow-scripts" title="Generated Website Live Preview"></iframe>
@@ -335,8 +393,21 @@
             <strong>Live Public URL:</strong>
             <a id="publishedUrlLink" href="#" target="_blank" rel="noopener noreferrer"></a>
           </div>
-          <button type="button" class="btn btn-secondary btn-sm" id="copyPublishedUrlBtn">Copy URL</button>
+          <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+            <button type="button" class="btn btn-secondary btn-sm" id="copyPublishedUrlBtn">Copy Link</button>
+            <a id="openPublishedUrlBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Open Website ↗</a>
+            <button type="button" class="btn btn-primary btn-sm" id="updateDeployBtn">🔄 Update Deployment</button>
+          </div>
         </div>
+        <details id="deployFallbackGuide" style="margin-top: 10px; font-size: 0.82rem; color: var(--text-secondary);">
+          <summary style="cursor: pointer; font-weight: 600;">GitHub &amp; Manual Static Deployment Guide (Render / Vercel / GitHub Pages)</summary>
+          <div style="margin-top: 8px; padding: 10px 12px; background: var(--bg-page); border: 1px solid var(--border-light); border-radius: var(--radius-sm); line-height: 1.55;">
+            1. Click <strong>Download Website (.zip)</strong> and extract the folder.<br />
+            2. Push the extracted files (<code>index.html</code>, <code>styles.css</code>, <code>script.js</code>) to a GitHub repo:<br />
+            <code>git init &amp;&amp; git add . &amp;&amp; git commit -m "Initial site" &amp;&amp; git branch -M main &amp;&amp; git remote add origin &lt;YOUR_REPO_URL&gt; &amp;&amp; git push -u origin main</code><br />
+            3. On <strong>Render</strong> (Static Site) or <strong>Vercel</strong>, connect the repo with Publish Directory <code>.</code> and empty Build Command, then deploy.
+          </div>
+        </details>
       </div>
 
       <div class="modal-footer" id="builderFooterQuestions">

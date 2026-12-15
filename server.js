@@ -16,9 +16,29 @@ const { spawn } = require("child_process");
 const PORT = Number(process.env.PORT) || 3000;
 const ROOT_DIR = __dirname;
 const PUBLISHED_DIR = path.join(ROOT_DIR, "published");
+const DEPLOYMENTS_DB = path.join(PUBLISHED_DIR, "deployments.json");
+const CARTS_DB = path.join(PUBLISHED_DIR, "carts.json");
 
 if (!fs.existsSync(PUBLISHED_DIR)) {
   fs.mkdirSync(PUBLISHED_DIR, { recursive: true });
+}
+
+function recordDeployment(entry) {
+  let list = [];
+  try {
+    if (fs.existsSync(DEPLOYMENTS_DB)) {
+      list = JSON.parse(fs.readFileSync(DEPLOYMENTS_DB, "utf8")) || [];
+    }
+  } catch {
+    list = [];
+  }
+  const idx = list.findIndex((d) => d.siteId === entry.siteId);
+  if (idx !== -1) {
+    list[idx] = { ...list[idx], ...entry, updatedAt: new Date().toISOString() };
+  } else {
+    list.unshift({ ...entry, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() });
+  }
+  fs.writeFileSync(DEPLOYMENTS_DB, JSON.stringify(list.slice(0, 50), null, 2), "utf8");
 }
 
 const MIME_TYPES = {
@@ -265,7 +285,81 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
-  // 2. API: Publish Generated Website -> Real Public Live URL
+  // 2. API: Fast Universal AI Website Blueprint Generator
+  if (req.method === "POST" && pathname === "/api/generate") {
+    try {
+      const body = await readJsonBody(req);
+      const prompt = String(body.prompt || "").trim();
+      const prefs = body.preferences || {};
+
+      // Fast external LLM generation with 6s timeout if API key is configured
+      if (process.env.GEMINI_API_KEY || process.env.OPENAI_API_KEY) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 6000);
+        try {
+          const schemaPrompt =
+            `Generate a JSON object for a website based on this request: "${prompt}". ` +
+            `Preferences: name="${prefs.siteName || ""}", style="${prefs.layout || "centered"}", primaryColor="${prefs.primaryColor || ""}", font="${prefs.font || "Inter"}". ` +
+            `Return ONLY valid JSON with keys: siteName, tagline, heroBadge, ctaText, aboutText, ` +
+            `items (array of 3 objects with {title, price, desc}), faqs (array of 3 objects with {q, a}), testimonials (array of 2 objects with {quote, author}).`;
+
+          let jsonText = null;
+          if (process.env.GEMINI_API_KEY) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(
+              process.env.GEMINI_API_KEY
+            )}`;
+            const resp = await fetch(url, {
+              method: "POST",
+              signal: controller.signal,
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                contents: [{ role: "user", parts: [{ text: schemaPrompt }] }],
+                generationConfig: { responseMimeType: "application/json", temperature: 0.5, maxOutputTokens: 900 }
+              })
+            });
+            if (resp.ok) {
+              const data = await resp.json();
+              jsonText = data?.candidates?.[0]?.content?.parts?.[0]?.text || null;
+            }
+          } else if (process.env.OPENAI_API_KEY) {
+            const resp = await fetch("https://api.openai.com/v1/chat/completions", {
+              method: "POST",
+              signal: controller.signal,
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${process.env.OPENAI_API_KEY}`
+              },
+              body: JSON.stringify({
+                model: "gpt-4o-mini",
+                response_format: { type: "json_object" },
+                messages: [{ role: "user", content: schemaPrompt }],
+                temperature: 0.5,
+                max_tokens: 900
+              })
+            });
+            if (resp.ok) {
+              const data = await resp.json();
+              jsonText = data?.choices?.[0]?.message?.content || null;
+            }
+          }
+
+          clearTimeout(timer);
+          if (jsonText) {
+            const parsed = JSON.parse(jsonText);
+            return sendJson(res, 200, { ok: true, mode: "llm", content: parsed });
+          }
+        } catch (err) {
+          clearTimeout(timer);
+        }
+      }
+
+      return sendJson(res, 200, { ok: true, mode: "instant", content: null });
+    } catch (err) {
+      return sendJson(res, 500, { error: "Generation failed" });
+    }
+  }
+
+  // 3. API: Publish or Update Generated Website -> Real Public Live URL
   if (req.method === "POST" && pathname === "/api/publish") {
     try {
       const body = await readJsonBody(req);
@@ -279,8 +373,10 @@ const server = http.createServer(async (req, res) => {
           .toLowerCase()
           .replace(/[^a-z0-9]+/g, "-")
           .replace(/^-|-$/g, "") || "site";
-      const shortId = crypto.randomBytes(3).toString("hex");
-      const siteId = `${slug}-${shortId}`;
+
+      // Support Update Deployment by reusing existing siteId if valid
+      const requestedId = String(body.siteId || "").replace(/[^a-z0-9-]/gi, "");
+      const siteId = requestedId || `${slug}-${crypto.randomBytes(3).toString("hex")}`;
       const targetDir = path.join(PUBLISHED_DIR, siteId);
       fs.mkdirSync(targetDir, { recursive: true });
 
@@ -290,19 +386,109 @@ const server = http.createServer(async (req, res) => {
         fs.writeFileSync(path.join(targetDir, safeName), String(f.content || ""), "utf8");
       }
 
+      // Optional: Deploy to Vercel if VERCEL_TOKEN is configured
+      const vercelToken = body.vercelToken || process.env.VERCEL_TOKEN;
+      if (vercelToken) {
+        try {
+          const vercelResp = await fetch("https://api.vercel.com/v13/deployments", {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${vercelToken}`,
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              name: siteId,
+              files: files.map((f) => ({
+                file: path.basename(String(f.name || "")),
+                data: String(f.content || "")
+              })),
+              projectSettings: { framework: null }
+            })
+          });
+          if (vercelResp.ok) {
+            const vData = await vercelResp.json();
+            if (vData && vData.url) {
+              const vercelUrl = `https://${vData.url}`;
+              return sendJson(res, 200, {
+                ok: true,
+                siteId,
+                localUrl: `http://localhost:${PORT}/sites/${siteId}/`,
+                publicUrl: vercelUrl,
+                isPublicTunnel: true,
+                provider: "vercel"
+              });
+            }
+          }
+        } catch (err) {
+          // Fall back to tunnel/local if Vercel call fails
+        }
+      }
+
       const localUrl = `http://localhost:${PORT}/sites/${siteId}/`;
       const tunnelOrigin = await ensurePublicTunnel();
       const publicUrl = tunnelOrigin ? `${tunnelOrigin}/sites/${siteId}/` : null;
+
+      recordDeployment({
+        siteId,
+        siteName: String(body.siteName || slug),
+        localUrl,
+        publicUrl: publicUrl || localUrl,
+        provider: publicUrl ? "tunnel" : "local"
+      });
 
       return sendJson(res, 200, {
         ok: true,
         siteId,
         localUrl,
         publicUrl: publicUrl || localUrl,
-        isPublicTunnel: Boolean(publicUrl)
+        isPublicTunnel: Boolean(publicUrl),
+        provider: publicUrl ? "tunnel" : "local"
       });
     } catch (err) {
       return sendJson(res, 500, { error: "Failed to publish website" });
+    }
+  }
+
+  // 3b. API: List recent deployments
+  if (req.method === "GET" && pathname === "/api/deployments") {
+    try {
+      const list = fs.existsSync(DEPLOYMENTS_DB)
+        ? JSON.parse(fs.readFileSync(DEPLOYMENTS_DB, "utf8"))
+        : [];
+      return sendJson(res, 200, { ok: true, deployments: list });
+    } catch {
+      return sendJson(res, 200, { ok: true, deployments: [] });
+    }
+  }
+
+  // 3c. API: Persistent Cart Storage (GET / POST /api/cart)
+  if (pathname === "/api/cart") {
+    const readCarts = () => {
+      try {
+        return fs.existsSync(CARTS_DB) ? JSON.parse(fs.readFileSync(CARTS_DB, "utf8")) : {};
+      } catch {
+        return {};
+      }
+    };
+
+    if (req.method === "GET") {
+      const cartKey = reqUrl.searchParams.get("cartKey") || "default";
+      const carts = readCarts();
+      return sendJson(res, 200, { ok: true, items: Array.isArray(carts[cartKey]) ? carts[cartKey] : [] });
+    }
+
+    if (req.method === "POST") {
+      try {
+        const body = await readJsonBody(req);
+        const cartKey = String(body.cartKey || "default");
+        const items = Array.isArray(body.items) ? body.items : [];
+        const carts = readCarts();
+        carts[cartKey] = items;
+        fs.writeFileSync(CARTS_DB, JSON.stringify(carts, null, 2), "utf8");
+        return sendJson(res, 200, { ok: true, items });
+      } catch {
+        return sendJson(res, 400, { error: "Invalid cart payload" });
+      }
     }
   }
 

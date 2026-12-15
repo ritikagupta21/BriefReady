@@ -1,7 +1,8 @@
 /* ==========================================================================
-   BriefReady — No-Code Website Builder Engine
-   Uses analyzed brief findings + beginner-friendly user answers to generate
-   a complete, responsive, multi-file website (HTML, CSS, JS) + live preview.
+   BriefReady — Universal AI Website Generator Engine
+   Supports ANY website prompt (hospital, education, e-commerce, portfolio,
+   restaurant, SaaS, real estate, fitness, company/custom) + manual themes,
+   custom colors, fonts, layouts, and live content/image/section editing.
    ========================================================================== */
 
 window.BriefBuilder = (function () {
@@ -36,7 +37,7 @@ window.BriefBuilder = (function () {
       muted: "#94a3b8",
       primary: "#38bdf8",
       primaryHover: "#0ea5e9",
-      accentSoft: "rgba(56, 189, 248, 0.12)",
+      accentSoft: "rgba(56, 189, 248, 0.14)",
       border: "#1e293b"
     },
     fresh_emerald: {
@@ -44,7 +45,7 @@ window.BriefBuilder = (function () {
       bg: "#f7fee7",
       surface: "#ffffff",
       text: "#14532d",
-      muted: "#4d7c0f",
+      muted: "#3f6212",
       primary: "#16a34a",
       primaryHover: "#15803d",
       accentSoft: "#ecfdf5",
@@ -63,93 +64,94 @@ window.BriefBuilder = (function () {
     }
   };
 
-  function esc(str) {
-    return String(str || "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
-  }
+  const FONTS = {
+    Inter: '"Inter", system-ui, -apple-system, sans-serif',
+    Poppins: '"Poppins", "Inter", system-ui, sans-serif',
+    "Playfair Display": '"Playfair Display", Georgia, serif',
+    "Space Grotesk": '"Space Grotesk", "Inter", system-ui, sans-serif'
+  };
 
-  function inferDefaultsFromBrief(briefData, title) {
-    const raw = (briefData?.originalRequest || "").toLowerCase();
-    let type = "business";
-    if (/e-commerce|ecommerce|store|shop|cart|razorpay|stripe/.test(raw)) type = "ecommerce";
-    else if (/restaurant|cafe|bakery|food|menu|bistro|dining/.test(raw)) type = "restaurant";
-    else if (/clinic|dental|doctor|booking|appointment/.test(raw)) type = "clinic";
-    else if (/saas|dashboard|app|platform|startup/.test(raw)) type = "saas";
-    else if (/portfolio|freelance|personal|designer|developer/.test(raw)) type = "portfolio";
-
-    let theme = "modern_blue";
-    if (/dark mode/.test(raw)) theme = "bold_dark";
-    else if (/clean|minimal/.test(raw)) theme = "clean_minimal";
-
-    const pages = ["home", "about", "services", "contact"];
-    if (/pricing/.test(raw) || type === "saas") pages.push("pricing");
-
-    const features = ["contact_form", "testimonials"];
-    if (/booking|appointment/.test(raw) || type === "clinic") features.push("booking_widget");
-    if (/cart|razorpay|stripe|store|shop/.test(raw) || type === "ecommerce") features.push("cart_widget");
-    if (type === "saas") features.push("faq");
-
-    return {
-      siteName: title && title !== "Untitled Project Brief" ? title.replace(/\s*Request$/i, "") : "Nova Studio",
-      tagline:
-        type === "ecommerce"
-          ? "Curated products delivered straight to your door."
-          : type === "clinic"
-          ? "Compassionate care and easy online appointment booking."
-          : type === "saas"
-          ? "The smarter way for modern teams to ship faster."
-          : type === "portfolio"
-          ? "Designing and building thoughtful digital experiences."
-          : "Reliable solutions tailored to help your business grow.",
-      type,
-      theme,
-      pages,
-      features,
-      email: "hello@example.com",
-      location: "Pune, India"
-    };
-  }
-
-  function getHeroImageByType(type) {
-    const map = {
-      ecommerce: "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=900&q=80",
-      clinic: "https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=900&q=80",
-      saas: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=900&q=80",
-      portfolio: "https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?auto=format&fit=crop&w=900&q=80",
-      restaurant: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=900&q=80",
-      business: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=900&q=80"
-    };
-    return map[type] || map.business;
-  }
-
-  function getCatalogByType(type) {
-    if (type === "ecommerce") {
-      return [
+  const DOMAIN_BLUEPRINTS = {
+    hospital: {
+      heroBadge: "24/7 Patient-First Healthcare",
+      ctaText: "Book Appointment",
+      heroImage: "https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=900&q=80",
+      items: [
+        {
+          title: "24/7 Emergency & Trauma Care",
+          price: "Emergency",
+          desc: "Rapid-response triage, diagnostics, and specialist care around the clock.",
+          image: "https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=700&q=80"
+        },
+        {
+          title: "Outpatient & Specialist Clinics",
+          price: "30 mins",
+          desc: "Cardiology, pediatrics, dental, and general consultations with zero wait.",
+          image: "https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=700&q=80"
+        },
+        {
+          title: "Digital Diagnostics & Lab",
+          price: "Same-Day",
+          desc: "Automated pathology, imaging, and online report delivery for patients.",
+          image: "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=700&q=80"
+        }
+      ]
+    },
+    education: {
+      heroBadge: "Modern Learning & Skill Mastery",
+      ctaText: "Explore Courses",
+      heroImage: "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=900&q=80",
+      items: [
+        {
+          title: "Live Cohort Programs",
+          price: "12 Weeks",
+          desc: "Interactive mentor-led sessions with hands-on capstone projects.",
+          image: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=700&q=80"
+        },
+        {
+          title: "Self-Paced Video Library",
+          price: "Lifetime Access",
+          desc: "Structured lessons, quizzes, and downloadable study guides.",
+          image: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=700&q=80"
+        },
+        {
+          title: "1-on-1 Career Mentorship",
+          price: "Certification",
+          desc: "Portfolio reviews, mock interviews, and placement assistance.",
+          image: "https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=700&q=80"
+        }
+      ]
+    },
+    ecommerce: {
+      heroBadge: "Curated Quality • Fast Shipping",
+      ctaText: "Shop Now",
+      heroImage: "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=900&q=80",
+      items: [
         {
           title: "Signature Everyday Tote",
           price: "₹1,499",
-          desc: "Handcrafted canvas tote with reinforced stitching.",
+          desc: "Handcrafted canvas tote with reinforced stitching and inner pocket.",
           image: "https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=700&q=80"
         },
         {
           title: "Minimalist Ceramic Mug",
           price: "₹699",
-          desc: "Matte-finish stoneware mug for daily coffee rituals.",
+          desc: "Matte-finish stoneware mug crafted for daily coffee rituals.",
           image: "https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?auto=format&fit=crop&w=700&q=80"
         },
         {
           title: "Organic Cotton Hoodie",
           price: "₹2,299",
-          desc: "Soft breathable fleece in a relaxed modern fit.",
+          desc: "Soft breathable fleece in a relaxed, all-season modern fit.",
           image: "https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=700&q=80"
         }
-      ];
-    }
-    if (type === "restaurant") {
-      return [
+      ]
+    },
+    restaurant: {
+      heroBadge: "Freshly Prepared Every Day",
+      ctaText: "Reserve a Table",
+      heroImage: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=900&q=80",
+      items: [
         {
           title: "Artisan Wood-Fired Pizza",
           price: "₹499",
@@ -163,112 +165,293 @@ window.BriefBuilder = (function () {
           image: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=700&q=80"
         },
         {
-          title: "Warm Bistro Dining",
+          title: "Evening Bistro Dining",
           price: "Table Booking",
-          desc: "Cozy evening seating for family dinners and celebrations.",
+          desc: "Warm ambiance for family dinners, dates, and private events.",
           image: "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=700&q=80"
         }
-      ];
-    }
-    if (type === "clinic") {
-      return [
+      ]
+    },
+    saas: {
+      heroBadge: "Built for High-Velocity Teams",
+      ctaText: "Start Free Trial",
+      heroImage: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=900&q=80",
+      items: [
         {
-          title: "General Consultation",
-          price: "30 mins",
-          desc: "Comprehensive checkup and personalized care plan.",
-          image: "https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=700&q=80"
-        },
-        {
-          title: "Preventive Care & Cleaning",
-          price: "45 mins",
-          desc: "Gentle routine hygiene and digital diagnostics.",
-          image: "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=700&q=80"
-        },
-        {
-          title: "Specialist Follow-Up",
-          price: "20 mins",
-          desc: "Dedicated review of ongoing treatment progress.",
-          image: "https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=700&q=80"
-        }
-      ];
-    }
-    if (type === "saas") {
-      return [
-        {
-          title: "Instant Workflow Sync",
-          price: "Automated",
-          desc: "Connect your tools and keep every team member aligned.",
+          title: "Automated Workflows",
+          price: "Real-Time",
+          desc: "Eliminate manual handoffs and keep every stakeholder synchronized.",
           image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=700&q=80"
         },
         {
-          title: "Real-Time Analytics",
-          price: "Live Data",
-          desc: "Track key metrics and bottlenecks in one clean view.",
+          title: "Executive Analytics",
+          price: "Live Insights",
+          desc: "Track KPIs, conversions, and bottlenecks in one unified view.",
           image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=700&q=80"
         },
         {
           title: "Developer-First API",
           price: "Enterprise",
-          desc: "Granular permissions and clean SDKs to keep workspaces secure.",
+          desc: "Role-based access, webhooks, and SDKs ready for scale.",
           image: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=700&q=80"
         }
-      ];
-    }
-    if (type === "portfolio") {
-      return [
+      ]
+    },
+    portfolio: {
+      heroBadge: "Design & Engineering Studio",
+      ctaText: "View Work",
+      heroImage: "https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?auto=format&fit=crop&w=900&q=80",
+      items: [
         {
           title: "FinTech Mobile Redesign",
           price: "Case Study",
-          desc: "Simplified onboarding flow, boosting activation by 34%.",
+          desc: "Simplified onboarding flow, boosting user activation by 34%.",
           image: "https://images.unsplash.com/photo-1561070791-2526d30994b5?auto=format&fit=crop&w=700&q=80"
         },
         {
           title: "B2B Analytics Dashboard",
           price: "Web App",
-          desc: "Designed a modular reporting system for 12k+ users.",
+          desc: "Designed a modular reporting interface for 12k+ daily users.",
           image: "https://images.unsplash.com/photo-1542744173-8e7e53415bb0?auto=format&fit=crop&w=700&q=80"
         },
         {
-          title: "Brand & Marketing Site",
+          title: "Brand & Launch Website",
           price: "Identity",
-          desc: "Complete visual system and responsive launch website.",
+          desc: "Complete visual system and responsive marketing experience.",
           image: "https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?auto=format&fit=crop&w=700&q=80"
         }
-      ];
+      ]
+    },
+    business: {
+      heroBadge: "Trusted Partner for Growth",
+      ctaText: "Get Started",
+      heroImage: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=900&q=80",
+      items: [
+        {
+          title: "Strategy & Consulting",
+          price: "Phase 01",
+          desc: "Clear roadmap aligned with your business goals and timeline.",
+          image: "https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=700&q=80"
+        },
+        {
+          title: "Custom Execution",
+          price: "Phase 02",
+          desc: "Clean, reliable delivery built for performance and usability.",
+          image: "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=700&q=80"
+        },
+        {
+          title: "Dedicated Support",
+          price: "Phase 03",
+          desc: "Ongoing optimization and support as your organization grows.",
+          image: "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=700&q=80"
+        }
+      ]
     }
-    return [
-      {
-        title: "Strategy & Planning",
-        price: "Step 01",
-        desc: "Clear roadmap aligned with your business goals and timeline.",
-        image: "https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=700&q=80"
-      },
-      {
-        title: "Custom Implementation",
-        price: "Step 02",
-        desc: "Clean, reliable execution built for speed and usability.",
-        image: "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=700&q=80"
-      },
-      {
-        title: "Ongoing Support",
-        price: "Step 03",
-        desc: "Dedicated maintenance and updates as your needs evolve.",
-        image: "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=700&q=80"
-      }
-    ];
+  };
+
+  function esc(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
   }
 
-  function generateWebsite(cfg) {
-    const t = THEMES[cfg.theme] || THEMES.modern_blue;
-    const siteName = esc(cfg.siteName || "My Website");
-    const tagline = esc(cfg.tagline || "Welcome to our official website.");
-    const email = esc(cfg.email || "hello@example.com");
-    const location = esc(cfg.location || "India");
-    const pages = new Set(cfg.pages || ["home", "about", "services", "contact"]);
-    const features = new Set(cfg.features || ["contact_form"]);
-    const isEcom = cfg.type === "ecommerce" || features.has("cart_widget");
-    const catalog = getCatalogByType(cfg.type);
-    const heroImage = getHeroImageByType(cfg.type);
+  function detectDomain(text) {
+    const raw = (text || "").toLowerCase();
+    if (/hospital|clinic|dental|doctor|medical|health|patient|pharma/.test(raw)) return "hospital";
+    if (/education|school|college|university|academy|course|tutor|edtech|learning|bootcamp/.test(raw)) return "education";
+    if (/e-commerce|ecommerce|store|shop|cart|razorpay|stripe|product|boutique|fashion/.test(raw)) return "ecommerce";
+    if (/restaurant|cafe|bakery|food|menu|bistro|dining|pizza|coffee/.test(raw)) return "restaurant";
+    if (/saas|dashboard|software|platform|startup|analytics|ai tool/.test(raw)) return "saas";
+    if (/portfolio|freelance|personal|designer|developer|photographer|studio|agency/.test(raw)) return "portfolio";
+    return "business";
+  }
+
+  function isDarkHex(hex) {
+    const clean = String(hex || "").replace("#", "");
+    if (clean.length !== 6) return false;
+    const r = parseInt(clean.slice(0, 2), 16);
+    const g = parseInt(clean.slice(2, 4), 16);
+    const b = parseInt(clean.slice(4, 6), 16);
+    const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+    return luminance < 0.45;
+  }
+
+  function resolveThemeColors(cfg) {
+    const preset = THEMES[cfg.theme] || THEMES.modern_blue;
+    const bg = cfg.bgColor || preset.bg;
+    const dark = isDarkHex(bg);
+    const primary = cfg.primaryColor || preset.primary;
+    const text = cfg.textColor || preset.text;
+    const surface = cfg.surfaceColor || (dark ? "#111827" : bg === "#ffffff" ? "#f9fafb" : "#ffffff");
+    const muted = dark ? "#94a3b8" : "#475569";
+    const border = dark ? "#1e293b" : "#e2e8f0";
+    const accentSoft = dark ? "rgba(255,255,255,0.08)" : preset.accentSoft;
+
+    return {
+      name: preset.name,
+      bg,
+      surface,
+      text,
+      muted,
+      primary,
+      primaryHover: primary,
+      accentSoft,
+      border
+    };
+  }
+
+  function inferDefaultsFromBrief(briefData, title) {
+    const raw = briefData?.originalRequest || "";
+    const type = detectDomain(raw);
+
+    let theme = "modern_blue";
+    if (/dark mode|dark theme/.test(raw.toLowerCase())) theme = "bold_dark";
+    else if (/clean|minimal/.test(raw.toLowerCase())) theme = "clean_minimal";
+    else if (type === "hospital") theme = "fresh_emerald";
+    else if (type === "restaurant") theme = "warm_editorial";
+
+    const preset = THEMES[theme];
+    const pages = ["home", "about", "services", "contact"];
+    if (/pricing|plan/.test(raw.toLowerCase()) || type === "saas" || type === "education") {
+      pages.push("pricing");
+    }
+
+    const features = ["contact_form", "testimonials"];
+    if (/booking|appointment|table|reserve/.test(raw.toLowerCase()) || type === "hospital" || type === "restaurant") {
+      features.push("booking_widget");
+    }
+    if (/cart|razorpay|stripe|store|shop/.test(raw.toLowerCase()) || type === "ecommerce") {
+      features.push("cart_widget");
+    }
+    if (type === "saas" || type === "education" || type === "hospital") {
+      features.push("faq");
+    }
+
+    const defaultName =
+      title && title !== "Untitled Project Brief"
+        ? title.replace(/\s*Request$/i, "")
+        : type === "hospital"
+        ? "CarePlus Medical Center"
+        : type === "education"
+        ? "Horizon Learning Academy"
+        : type === "ecommerce"
+        ? "Craft & Co. Store"
+        : type === "restaurant"
+        ? "Saffron Bistro"
+        : type === "saas"
+        ? "PulseFlow Cloud"
+        : type === "portfolio"
+        ? "Aarav Design Studio"
+        : "Apex Solutions";
+
+    const bp = DOMAIN_BLUEPRINTS[type] || DOMAIN_BLUEPRINTS.business;
+
+    return {
+      prompt: raw || `Build a ${type} website for ${defaultName}`,
+      siteName: defaultName,
+      tagline:
+        raw && raw.length > 15 && !/quickly|asap|modern website/i.test(raw)
+          ? raw.slice(0, 110)
+          : `${bp.heroBadge} — tailored solutions built for your audience.`,
+      type,
+      theme,
+      primaryColor: preset.primary,
+      bgColor: preset.bg,
+      textColor: preset.text,
+      font: "Inter",
+      layout: "centered",
+      pages,
+      features,
+      email: "hello@example.com",
+      location: "Pune, India"
+    };
+  }
+
+  function buildSiteModel(cfg, aiContent) {
+    const prompt = cfg.prompt || "";
+    const detected = cfg.type && cfg.type !== "auto" ? cfg.type : detectDomain(prompt + " " + (cfg.siteName || ""));
+    const bp = DOMAIN_BLUEPRINTS[detected] || DOMAIN_BLUEPRINTS.business;
+    const themeColors = resolveThemeColors(cfg);
+
+    const items =
+      Array.isArray(aiContent?.items) && aiContent.items.length
+        ? aiContent.items.map((it, idx) => ({
+            title: it.title || bp.items[idx % bp.items.length].title,
+            price: it.price || bp.items[idx % bp.items.length].price,
+            desc: it.desc || bp.items[idx % bp.items.length].desc,
+            image: bp.items[idx % bp.items.length].image
+          }))
+        : bp.items.map((it) => ({ ...it }));
+
+    const testimonials =
+      Array.isArray(aiContent?.testimonials) && aiContent.testimonials.length
+        ? aiContent.testimonials
+        : [
+            {
+              quote: "Super smooth experience from day one. Everything was delivered on time and beyond expectations.",
+              author: "Ananya S., Client"
+            },
+            {
+              quote: "Clear communication, responsive design, and measurable results. Highly recommended.",
+              author: "Rohan M., Partner"
+            }
+          ];
+
+    const faqs =
+      Array.isArray(aiContent?.faqs) && aiContent.faqs.length
+        ? aiContent.faqs
+        : [
+            {
+              q: "How quickly can we get started?",
+              a: "We can kick off within 24–48 hours once your goals and requirements are confirmed."
+            },
+            {
+              q: "Is this mobile-friendly?",
+              a: "Yes, every page and section adapts seamlessly to phones, tablets, and desktops."
+            },
+            {
+              q: "How do I reach support or book a consultation?",
+              a: `Simply use the form below or email ${cfg.email || "hello@example.com"} anytime.`
+            }
+          ];
+
+    return {
+      type: detected,
+      siteName: aiContent?.siteName || cfg.siteName || "My Website",
+      tagline: aiContent?.tagline || cfg.tagline || bp.heroBadge,
+      heroBadge: aiContent?.heroBadge || bp.heroBadge,
+      ctaText: aiContent?.ctaText || bp.ctaText,
+      heroImage: bp.heroImage,
+      aboutText:
+        aiContent?.aboutText ||
+        "We focus on delivering dependable outcomes with transparent communication, clean execution, and attention to every detail.",
+      items,
+      testimonials,
+      faqs,
+      email: cfg.email || "hello@example.com",
+      location: cfg.location || "Pune, India",
+      pages: [...(cfg.pages || ["home", "about", "services", "contact"])],
+      features: [...(cfg.features || ["contact_form", "testimonials"])],
+      themeColors,
+      font: cfg.font || "Inter",
+      layout: cfg.layout || "centered"
+    };
+  }
+
+  function renderFromModel(model) {
+    const t = model.themeColors;
+    const siteName = esc(model.siteName);
+    const tagline = esc(model.tagline);
+    const email = esc(model.email);
+    const location = esc(model.location);
+    const pages = new Set(model.pages || []);
+    const features = new Set(model.features || []);
+    const isEcom = model.type === "ecommerce" || features.has("cart_widget");
+    const fontStack = FONTS[model.font] || FONTS.Inter;
+    const layout = model.layout || "centered";
+
     const fallbackSvg =
       "data:image/svg+xml;utf8," +
       encodeURIComponent(
@@ -279,7 +462,7 @@ window.BriefBuilder = (function () {
       pages.has("home") ? `<a href="#home">Home</a>` : "",
       pages.has("about") ? `<a href="#about">About</a>` : "",
       pages.has("services")
-        ? `<a href="#services">${cfg.type === "ecommerce" ? "Shop" : cfg.type === "portfolio" ? "Work" : "Services"}</a>`
+        ? `<a href="#services">${model.type === "ecommerce" ? "Shop" : model.type === "portfolio" ? "Work" : model.type === "restaurant" ? "Menu" : model.type === "education" ? "Courses" : "Services"}</a>`
         : "",
       pages.has("pricing") ? `<a href="#pricing">Pricing</a>` : "",
       pages.has("contact") ? `<a href="#contact">Contact</a>` : ""
@@ -288,7 +471,7 @@ window.BriefBuilder = (function () {
       .join("\n        ");
 
     const cartBtnHtml = isEcom
-      ? `<button class="btn btn-outline btn-sm" id="cartToggleBtn">Cart (<span id="cartCount">0</span>)</button>`
+      ? `<button class="btn btn-outline btn-sm" id="cartToggleBtn" aria-label="Open Cart">🛒 Cart (<span id="cartCount">0</span>)</button>`
       : "";
 
     const servicesSection = pages.has("services")
@@ -296,21 +479,21 @@ window.BriefBuilder = (function () {
   <section id="services" class="section">
     <div class="container">
       <div class="section-head">
-        <h2>${cfg.type === "ecommerce" ? "Featured Products" : cfg.type === "portfolio" ? "Selected Work" : "Our Services"}</h2>
-        <p>Built around clarity, quality, and measurable results.</p>
+        <h2>${model.type === "ecommerce" ? "Featured Products" : model.type === "portfolio" ? "Selected Work" : model.type === "restaurant" ? "Signature Menu" : model.type === "education" ? "Programs & Courses" : "Our Offerings"}</h2>
+        <p>Designed around quality, clarity, and real-world results.</p>
       </div>
       <div class="grid-3">
-        ${catalog
+        ${model.items
           .map(
             (item) => `
         <div class="card">
-          <img class="card-img" src="${item.image}" alt="${esc(item.title)}" loading="lazy" onerror="this.onerror=null;this.src='${fallbackSvg}';" />
+          <img class="card-img" src="${esc(item.image)}" alt="${esc(item.title)}" loading="lazy" onerror="this.onerror=null;this.src='${fallbackSvg}';" />
           <div class="card-badge">${esc(item.price)}</div>
           <h3>${esc(item.title)}</h3>
           <p>${esc(item.desc)}</p>
           ${
             isEcom
-              ? `<button class="btn btn-primary btn-sm add-cart-btn" data-item="${esc(item.title)}">Add to Cart</button>`
+              ? `<button class="btn btn-primary btn-sm add-cart-btn" data-item="${esc(item.title)}" data-price="${esc(item.price)}" data-image="${esc(item.image)}">Add to Cart</button>`
               : `<a href="#contact" class="card-link">Learn more →</a>`
           }
         </div>`
@@ -328,7 +511,7 @@ window.BriefBuilder = (function () {
       <div>
         <h2>About ${siteName}</h2>
         <p>${tagline}</p>
-        <p>We focus on delivering dependable outcomes with transparent communication, clean execution, and attention to every detail.</p>
+        <p>${esc(model.aboutText)}</p>
       </div>
       <div class="stats-box">
         <div class="stat"><strong>100%</strong><span>Client Focus</span></div>
@@ -376,17 +559,18 @@ window.BriefBuilder = (function () {
   <section class="section section-alt">
     <div class="container">
       <div class="section-head">
-        <h2>What Clients Say</h2>
+        <h2>What People Say</h2>
       </div>
       <div class="grid-2">
+        ${model.testimonials
+          .map(
+            (tm) => `
         <blockquote class="card quote-card">
-          <p>“Super smooth experience from day one. Everything was delivered on time and exactly as promised.”</p>
-          <footer>— Ananya S., Founder</footer>
-        </blockquote>
-        <blockquote class="card quote-card">
-          <p>“Clear communication, responsive design, and zero guesswork. Highly recommended.”</p>
-          <footer>— Rohan M., Operations Lead</footer>
-        </blockquote>
+          <p>“${esc(tm.quote)}”</p>
+          <footer>— ${esc(tm.author)}</footer>
+        </blockquote>`
+          )
+          .join("")}
       </div>
     </div>
   </section>`
@@ -400,18 +584,15 @@ window.BriefBuilder = (function () {
         <h2>Frequently Asked Questions</h2>
       </div>
       <div class="faq-list">
+        ${model.faqs
+          .map(
+            (fq) => `
         <div class="faq-item">
-          <button class="faq-q">How quickly can we get started?</button>
-          <div class="faq-a">We can kick off within 24–48 hours once your goals and requirements are confirmed.</div>
-        </div>
-        <div class="faq-item">
-          <button class="faq-q">Is this mobile-friendly?</button>
-          <div class="faq-a">Yes, every page and section adapts seamlessly to phones, tablets, and desktops.</div>
-        </div>
-        <div class="faq-item">
-          <button class="faq-q">How do I request changes or support?</button>
-          <div class="faq-a">Simply reach out via the contact form below or email ${email} anytime.</div>
-        </div>
+          <button class="faq-q">${esc(fq.q)}</button>
+          <div class="faq-a">${esc(fq.a)}</div>
+        </div>`
+          )
+          .join("")}
       </div>
     </div>
   </section>`
@@ -420,15 +601,15 @@ window.BriefBuilder = (function () {
     const bookingWidget = features.has("booking_widget")
       ? `
         <div class="card" style="margin-bottom: 18px;">
-          <h3>Book an Appointment</h3>
+          <h3>${model.type === "restaurant" ? "Reserve a Table" : "Book an Appointment"}</h3>
           <form id="bookingForm" class="form-grid">
             <input type="text" placeholder="Your Name" required />
             <input type="date" required />
             <select required>
               <option value="">Select Time Slot</option>
               <option>10:00 AM</option>
-              <option>12:30 PM</option>
-              <option>04:00 PM</option>
+              <option>01:00 PM</option>
+              <option>05:30 PM</option>
             </select>
             <button type="submit" class="btn btn-primary">Confirm Booking</button>
           </form>
@@ -460,7 +641,43 @@ window.BriefBuilder = (function () {
   </section>`
         : "";
 
-    const cssContent = `/* Generated by BriefReady Website Builder */
+    const heroMarkup =
+      layout === "split"
+        ? `
+    <section id="home" class="hero hero-split">
+      <div class="container hero-split-grid">
+        <div style="text-align: left;">
+          <span class="card-badge">${esc(model.heroBadge)}</span>
+          <h1>${siteName}</h1>
+          <p style="margin-left: 0;">${tagline}</p>
+          <div class="hero-actions" style="justify-content: flex-start;">
+            <a href="#${pages.has("services") ? "services" : "contact"}" class="btn btn-primary">${esc(model.ctaText)}</a>
+            ${pages.has("about") ? `<a href="#about" class="btn btn-outline">Learn More</a>` : ""}
+          </div>
+        </div>
+        <img class="hero-banner-img" style="margin-top:0;" src="${esc(model.heroImage)}" alt="${siteName}" loading="lazy" onerror="this.onerror=null;this.src='${fallbackSvg}';" />
+      </div>
+    </section>`
+        : `
+    <section id="home" class="hero ${layout === "editorial" ? "hero-editorial" : ""}">
+      <div class="container">
+        <span class="card-badge">${esc(model.heroBadge)}</span>
+        <h1>${siteName}</h1>
+        <p>${tagline}</p>
+        <div class="hero-actions">
+          <a href="#${pages.has("services") ? "services" : "contact"}" class="btn btn-primary">${esc(model.ctaText)}</a>
+          ${pages.has("about") ? `<a href="#about" class="btn btn-outline">Learn More</a>` : ""}
+        </div>
+        <img class="hero-banner-img" src="${esc(model.heroImage)}" alt="${siteName}" loading="lazy" onerror="this.onerror=null;this.src='${fallbackSvg}';" />
+      </div>
+    </section>`;
+
+    const googleFontLink =
+      model.font !== "Inter"
+        ? `<link href="https://fonts.googleapis.com/css2?family=${encodeURIComponent(model.font)}:wght@400;600;700;800&display=swap" rel="stylesheet" />`
+        : `<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />`;
+
+    const cssContent = `/* Generated by BriefReady Universal Website Builder */
 :root {
   --bg: ${t.bg};
   --surface: ${t.surface};
@@ -476,7 +693,7 @@ window.BriefBuilder = (function () {
 html { scroll-behavior: smooth; }
 body {
   margin: 0;
-  font-family: "Inter", system-ui, -apple-system, sans-serif;
+  font-family: ${fontStack};
   background: var(--bg);
   color: var(--text);
   line-height: 1.6;
@@ -505,13 +722,15 @@ a { color: inherit; text-decoration: none; }
 }
 .btn-sm { padding: 7px 14px; font-size: 0.84rem; }
 .btn-primary { background: var(--primary); color: #ffffff; }
-.btn-primary:hover { background: var(--primary-hover); }
+.btn-primary:hover { filter: brightness(0.92); }
 .btn-outline { background: transparent; border-color: var(--border); color: var(--text); }
 .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
 
-.hero { padding: 72px 0 64px; text-align: center; }
-.hero h1 { font-size: clamp(2rem, 4vw, 3.1rem); line-height: 1.15; margin: 0 0 16px; letter-spacing: -0.03em; }
-.hero p { max-width: 600px; margin: 0 auto 28px; color: var(--muted); font-size: 1.08rem; }
+.hero { padding: 68px 0 60px; text-align: center; }
+.hero-editorial h1 { font-size: clamp(2.4rem, 5vw, 3.6rem); letter-spacing: -0.04em; }
+.hero-split-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; align-items: center; }
+.hero h1 { font-size: clamp(2rem, 4vw, 3.1rem); line-height: 1.15; margin: 0 0 14px; letter-spacing: -0.03em; }
+.hero p { max-width: 600px; margin: 0 auto 26px; color: var(--muted); font-size: 1.06rem; }
 .hero-actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
 .hero-banner-img {
   display: block; width: 100%; max-width: 860px; max-height: 360px;
@@ -573,19 +792,66 @@ a { color: inherit; text-decoration: none; }
 .toast {
   position: fixed; bottom: 20px; right: 20px; background: var(--primary); color: #fff;
   padding: 12px 18px; border-radius: 8px; font-weight: 600; font-size: 0.88rem;
-  opacity: 0; transform: translateY(12px); transition: 200ms ease; pointer-events: none; z-index: 40;
+  opacity: 0; transform: translateY(12px); transition: 200ms ease; pointer-events: none; z-index: 60;
 }
 .toast.show { opacity: 1; transform: translateY(0); }
 
+.cart-backdrop {
+  position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5);
+  display: none; z-index: 45;
+}
+.cart-backdrop.open { display: block; }
+.cart-drawer {
+  position: fixed; top: 0; right: -420px; width: 100%; max-width: 400px; height: 100vh;
+  background: var(--surface); border-left: 1px solid var(--border); z-index: 50;
+  display: flex; flex-direction: column; transition: right 220ms ease;
+  box-shadow: -8px 0 30px rgba(0, 0, 0, 0.12);
+}
+.cart-drawer.open { right: 0; }
+.cart-drawer-head {
+  padding: 16px 18px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.cart-drawer-head h3 { margin: 0; font-size: 1.05rem; }
+.cart-items {
+  flex: 1; overflow-y: auto; padding: 14px 18px;
+  display: flex; flex-direction: column; gap: 12px;
+}
+.cart-item-row {
+  display: flex; gap: 12px; align-items: center;
+  padding: 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg);
+}
+.cart-item-img {
+  width: 58px; height: 58px; border-radius: 8px; object-fit: cover; flex-shrink: 0;
+}
+.cart-item-info { flex: 1; min-width: 0; }
+.cart-item-info strong { display: block; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cart-item-info span { font-size: 0.82rem; color: var(--muted); }
+.cart-qty-controls { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+.cart-qty-btn {
+  width: 26px; height: 26px; border-radius: 6px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text); font-weight: 700; cursor: pointer;
+}
+.cart-remove-btn {
+  border: none; background: transparent; color: #dc2626; font-size: 0.78rem; font-weight: 600; cursor: pointer;
+}
+.cart-drawer-foot {
+  padding: 16px 18px; border-top: 1px solid var(--border); background: var(--surface);
+}
+.cart-total-row {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 1.05rem; font-weight: 800; margin-bottom: 12px;
+}
+
 @media (max-width: 820px) {
-  .grid-3, .grid-2, .about-grid { grid-template-columns: 1fr; }
+  .grid-3, .grid-2, .about-grid, .hero-split-grid { grid-template-columns: 1fr; }
   .nav-links { display: none; position: absolute; top: 66px; left: 0; right: 0; background: var(--surface); flex-direction: column; padding: 16px; border-bottom: 1px solid var(--border); }
   .nav-links.open { display: flex; }
   .menu-btn { display: inline-block; }
 }
 `;
 
-    const jsContent = `/* Generated by BriefReady Website Builder */
+    const jsContent = `/* Generated by BriefReady Universal Website Builder */
 (function () {
   const menuBtn = document.getElementById("menuBtn");
   const navLinks = document.getElementById("navLinks");
@@ -602,20 +868,166 @@ a { color: inherit; text-decoration: none; }
     setTimeout(() => toast.classList.remove("show"), 2600);
   }
 
-  let cartCount = 0;
+  const CART_KEY = "briefready_ecom_cart_" + (location.pathname || "site").replace(/[^a-z0-9]/gi, "_");
+  let cart = [];
+  try {
+    const saved = localStorage.getItem(CART_KEY);
+    if (saved) cart = JSON.parse(saved) || [];
+  } catch (e) {
+    cart = [];
+  }
+
+  function parsePrice(priceStr) {
+    const num = Number(String(priceStr || "0").replace(/[^0-9.]/g, ""));
+    return isNaN(num) ? 0 : num;
+  }
+
+  function formatMoney(num) {
+    return "₹" + Number(num || 0).toLocaleString("en-IN");
+  }
+
+  function saveCart() {
+    try {
+      localStorage.setItem(CART_KEY, JSON.stringify(cart));
+    } catch (e) {}
+    if (location.protocol.startsWith("http")) {
+      fetch("/api/cart", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ cartKey: CART_KEY, items: cart })
+      }).catch(() => {});
+    }
+  }
+
   const cartSpan = document.getElementById("cartCount");
+  const cartToggleBtn = document.getElementById("cartToggleBtn");
+  const cartDrawer = document.getElementById("cartDrawer");
+  const cartBackdrop = document.getElementById("cartBackdrop");
+  const cartCloseBtn = document.getElementById("cartCloseBtn");
+  const cartItemsList = document.getElementById("cartItemsList");
+  const cartTotalEl = document.getElementById("cartTotalAmount");
+  const clearCartBtn = document.getElementById("clearCartBtn");
+  const checkoutBtn = document.getElementById("checkoutBtn");
+
+  function openCart() {
+    if (cartDrawer) cartDrawer.classList.add("open");
+    if (cartBackdrop) cartBackdrop.classList.add("open");
+  }
+
+  function closeCart() {
+    if (cartDrawer) cartDrawer.classList.remove("open");
+    if (cartBackdrop) cartBackdrop.classList.remove("open");
+  }
+
+  function renderCart() {
+    const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
+    const totalAmt = cart.reduce((sum, item) => sum + item.unitPrice * item.qty, 0);
+    if (cartSpan) cartSpan.textContent = totalQty;
+    if (cartTotalEl) cartTotalEl.textContent = formatMoney(totalAmt);
+    if (!cartItemsList) return;
+
+    if (cart.length === 0) {
+      cartItemsList.innerHTML = '<p style="color:var(--muted); font-size:0.9rem;">Your cart is empty. Add products to get started.</p>';
+      return;
+    }
+
+    cartItemsList.innerHTML = cart
+      .map(
+        (item, idx) =>
+          '<div class="cart-item-row">' +
+          '<img class="cart-item-img" src="' + item.image + '" alt="' + item.name.replace(/"/g, "&quot;") + '" />' +
+          '<div class="cart-item-info">' +
+          "<strong>" + item.name + "</strong>" +
+          "<span>" + formatMoney(item.unitPrice) + " × " + item.qty + " = " + formatMoney(item.unitPrice * item.qty) + "</span>" +
+          '<div class="cart-qty-controls">' +
+          '<button type="button" class="cart-qty-btn" data-act="dec" data-idx="' + idx + '">-</button>' +
+          "<span>" + item.qty + "</span>" +
+          '<button type="button" class="cart-qty-btn" data-act="inc" data-idx="' + idx + '">+</button>' +
+          '<button type="button" class="cart-remove-btn" data-act="rem" data-idx="' + idx + '">Remove</button>' +
+          "</div>" +
+          "</div>" +
+          "</div>"
+      )
+      .join("");
+  }
+
+  if (cartItemsList) {
+    cartItemsList.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-act]");
+      if (!btn) return;
+      const idx = Number(btn.dataset.idx);
+      const act = btn.dataset.act;
+      if (!cart[idx]) return;
+      if (act === "inc") cart[idx].qty += 1;
+      else if (act === "dec") {
+        cart[idx].qty -= 1;
+        if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      } else if (act === "rem") {
+        cart.splice(idx, 1);
+      }
+      saveCart();
+      renderCart();
+    });
+  }
+
+  if (cartToggleBtn) cartToggleBtn.addEventListener("click", openCart);
+  if (cartCloseBtn) cartCloseBtn.addEventListener("click", closeCart);
+  if (cartBackdrop) cartBackdrop.addEventListener("click", closeCart);
+  if (clearCartBtn) {
+    clearCartBtn.addEventListener("click", () => {
+      cart = [];
+      saveCart();
+      renderCart();
+      showToast("Cart cleared.");
+    });
+  }
+  if (checkoutBtn) {
+    checkoutBtn.addEventListener("click", () => {
+      if (cart.length === 0) {
+        showToast("Your cart is empty.");
+        return;
+      }
+      const total = cart.reduce((s, i) => s + i.unitPrice * i.qty, 0);
+      cart = [];
+      saveCart();
+      renderCart();
+      closeCart();
+      showToast("Order placed! Total: " + formatMoney(total));
+    });
+  }
+
   document.querySelectorAll(".add-cart-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
-      cartCount += 1;
-      if (cartSpan) cartSpan.textContent = cartCount;
-      showToast("Added " + btn.dataset.item + " to cart!");
+      const name = btn.dataset.item || "Product";
+      const unitPrice = parsePrice(btn.dataset.price);
+      const image = btn.dataset.image || "";
+      const existing = cart.find((c) => c.name === name);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ name, unitPrice, image, qty: 1 });
+      }
+      saveCart();
+      renderCart();
+      showToast("Your product has been added to cart");
     });
   });
 
+  renderCart();
+  if (location.protocol.startsWith("http")) {
+    fetch("/api/cart?cartKey=" + encodeURIComponent(CART_KEY))
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d && Array.isArray(d.items) && d.items.length > 0 && cart.length === 0) {
+          cart = d.items;
+          renderCart();
+        }
+      })
+      .catch(() => {});
+  }
+
   document.querySelectorAll(".faq-q").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      btn.parentElement.classList.toggle("open");
-    });
+    btn.addEventListener("click", () => btn.parentElement.classList.toggle("open"));
   });
 
   const contactForm = document.getElementById("contactForm");
@@ -632,7 +1044,7 @@ a { color: inherit; text-decoration: none; }
     bookingForm.addEventListener("submit", (e) => {
       e.preventDefault();
       bookingForm.reset();
-      showToast("Appointment request confirmed!");
+      showToast("Booking request confirmed!");
     });
   }
 })();
@@ -653,19 +1065,7 @@ a { color: inherit; text-decoration: none; }
   </header>
 
   <main>
-    <section id="home" class="hero">
-      <div class="container">
-        <h1>${siteName}</h1>
-        <p>${tagline}</p>
-        <div class="hero-actions">
-          <a href="#${pages.has("services") ? "services" : "contact"}" class="btn btn-primary">
-            ${cfg.type === "ecommerce" ? "Shop Now" : cfg.type === "clinic" ? "Book Appointment" : cfg.type === "restaurant" ? "View Menu" : "Get Started"}
-          </a>
-          ${pages.has("about") ? `<a href="#about" class="btn btn-outline">Learn More</a>` : ""}
-        </div>
-        <img class="hero-banner-img" src="${heroImage}" alt="${siteName}" loading="lazy" onerror="this.onerror=null;this.src='${fallbackSvg}';" />
-      </div>
-    </section>
+    ${heroMarkup}
     ${servicesSection}
     ${aboutSection}
     ${pricingSection}
@@ -681,6 +1081,29 @@ a { color: inherit; text-decoration: none; }
   </footer>
 
   <div class="toast" id="toast"></div>
+  ${
+    isEcom
+      ? `
+  <div class="cart-backdrop" id="cartBackdrop"></div>
+  <aside class="cart-drawer" id="cartDrawer" aria-label="Shopping Cart">
+    <div class="cart-drawer-head">
+      <h3>🛒 Your Cart</h3>
+      <button type="button" class="btn btn-outline btn-sm" id="cartCloseBtn" aria-label="Close Cart">✕</button>
+    </div>
+    <div class="cart-items" id="cartItemsList"></div>
+    <div class="cart-drawer-foot">
+      <div class="cart-total-row">
+        <span>Total Amount</span>
+        <span id="cartTotalAmount">₹0</span>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn btn-outline btn-sm" id="clearCartBtn" style="flex:1;">Clear</button>
+        <button type="button" class="btn btn-primary btn-sm" id="checkoutBtn" style="flex:2;">Checkout</button>
+      </div>
+    </div>
+  </aside>`
+      : ""
+  }
 `;
 
     const indexHtml = `<!DOCTYPE html>
@@ -689,6 +1112,7 @@ a { color: inherit; text-decoration: none; }
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>${siteName}</title>
+  ${googleFontLink}
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -704,6 +1128,7 @@ ${bodyHtml}
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>${siteName}</title>
+  ${googleFontLink}
   <style>${cssContent}</style>
 </head>
 <body>
@@ -713,9 +1138,9 @@ ${bodyHtml}
 </html>
 `;
 
-    const readmeTxt = `${cfg.siteName || "My Website"}
+    const readmeTxt = `${model.siteName}
 ========================================
-Generated with BriefReady Website Builder.
+Generated with BriefReady Universal Website Builder.
 
 How to open your website:
 1. Extract (unzip) this folder.
@@ -723,11 +1148,12 @@ How to open your website:
 
 Included files:
 - index.html (Website structure & content)
-- styles.css (Responsive layout & ${t.name} theme)
+- styles.css (Responsive layout & custom theme)
 - script.js  (Interactive navigation, forms, and widgets)
 `;
 
     return {
+      siteModel: model,
       files: [
         { name: "index.html", content: indexHtml },
         { name: "styles.css", content: cssContent },
@@ -738,9 +1164,19 @@ Included files:
     };
   }
 
+  function generateWebsite(cfg, aiContent) {
+    const model = buildSiteModel(cfg, aiContent);
+    return renderFromModel(model);
+  }
+
   return {
     THEMES,
+    FONTS,
+    detectDomain,
+    resolveThemeColors,
     inferDefaultsFromBrief,
+    buildSiteModel,
+    renderFromModel,
     generateWebsite
   };
 })();
